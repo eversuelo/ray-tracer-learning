@@ -1,7 +1,7 @@
 # 15. Terminación de Caminos (Ruleta Rusa)
 
 Date: 2026-07-11
-Status: Aceptada
+Status: Superseded (mecanismo reemplazado por ADR-0016: RR sobre throughput acumulado, estilo PBRT)
 
 ## Context
 

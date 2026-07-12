@@ -99,7 +99,15 @@ rayo/
 
 > Actualizar esta sección conforme avance el proyecto.
 
-- **Fase actual: F0 — Bootstrap.**
+- **Fase actual: F3 — Integrador verificado (ADR-0016).** Path tracer iterativo con NEE +
+  MIS de dos muestras (power heuristic), emisión unidireccional y RR sobre throughput;
+  tests de furnace/reciprocidad/Jacobiano en `tests/unit/test_integrator.cpp`.
+- Salida por defecto: **PPM** (`.png` opcional vía `-o`). Temas de repaso: `docs/05-temas-de-estudio.md`.
+- Deuda conocida: RNG sin semilla (invariante 5), `Metal fuzz>0` tratado como delta,
+  stb dentro de core (invariante 1), parser sin factories (invariante 2).
+- **Nota de entorno**: si no hay cmake/ninja (p. ej. esta máquina), build manual:
+  `g++ -std=c++20 -O3 -DNDEBUG -Isrc -o build/rayo src/cli/main.cpp src/scene_io/parser.cpp src/core/film.cpp`
+  (por eso `src/CLI/CLI.hpp` y `src/scene_io/json.hpp` están vendorados — no borrarlos).
 - Roadmap F0→F7 y su mapeo al learning path: ver `docs/03-instrucciones-proyecto.md`.
 
 ## Comandos

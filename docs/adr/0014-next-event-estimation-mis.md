@@ -1,7 +1,7 @@
 # 14. Next Event Estimation (NEE) con Multiple Importance Sampling (MIS)
 
 Date: 2026-07-11
-Status: Aceptada
+Status: Superseded (implementación reemplazada por ADR-0016; la motivación NEE+MIS sigue vigente)
 
 ## Context
 
