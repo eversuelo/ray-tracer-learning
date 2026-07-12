@@ -1,0 +1,41 @@
+#pragma once
+#include "math/math.hpp"
+#include "core/sampling.hpp"
+#include <memory>
+
+namespace rt {
+namespace core {
+
+class Material;
+
+class HitRecord {
+public:
+    math::Point3 p;
+    math::Normal3 normal;
+    std::shared_ptr<Material> mat;
+    float t;
+    math::Vec2 uv;
+    bool front_face;
+
+    void set_face_normal(const math::Ray& r, const math::Normal3& outward_normal) {
+        front_face = math::dot(r.direction(), outward_normal) < 0;
+        normal = front_face ? outward_normal : -outward_normal;
+    }
+};
+
+class Hittable {
+public:
+    virtual ~Hittable() = default;
+    virtual bool hit(const math::Ray& r, math::Interval ray_t, HitRecord& rec) const = 0;
+
+    virtual ShapeSample sample(const math::Point3& ref) const {
+        return ShapeSample{math::Point3(0,0,0), math::Normal3(0,1,0), 0.0f};
+    }
+
+    virtual float pdf(const math::Point3& ref, const math::Vec3& wi) const {
+        return 0.0f;
+    }
+};
+
+} // namespace core
+} // namespace rt

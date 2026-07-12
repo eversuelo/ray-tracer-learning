@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "entity": "adr",
+      "key": "0013",
+      "path": "docs/adr/0013-iluminacion-directa-y-area-lights.md",
+      "diskHash": "887372f3e614cfc9ef1ffddea15ccc2602f89e37a19b773bc61b636d512e6e0c",
+      "mongoHash": "e71986f4be4e1227367911f4cdfd07c91fc94e965fe93363dd59c875dab1e029",
+      "mongoVersion": 1,
+      "updatedAt": "2026-07-12T00:18:34.243Z",
+      "syncedAt": "2026-07-12T00:18:33.518Z"
+    },
+    {
+      "entity": "adr",
+      "key": "0014",
+      "path": "docs/adr/0014-next-event-estimation-mis.md",
+      "diskHash": "27a52c590bcbe1e93b42398ac7fc82949a5046400f485627cf82ef8c9266a96c",
+      "mongoHash": "4b0a9cef5bc025a3b57fe6f9c309d6c34bb1907f62e9080faad8b8caf1b37894",
+      "mongoVersion": 1,
+      "updatedAt": "2026-07-12T00:18:34.603Z",
+      "syncedAt": "2026-07-12T00:18:33.518Z"
+    },
+    {
+      "entity": "adr",
+      "key": "0015",
+      "path": "docs/adr/0015-ruleta-rusa.md",
+      "diskHash": "6c270fd3ed6d3cd380fe6824bc62c3cf3d1f6e059a0f936f73177831158c8820",
+      "mongoHash": "069ca86528f41c3df9eea888dc6aa287a8e7f8efa443880ec100d6851896ab39",
+      "mongoVersion": 1,
+      "updatedAt": "2026-07-12T00:18:34.789Z",
+      "syncedAt": "2026-07-12T00:18:33.518Z"
+    },
+    {
+      "entity": "agent",
+      "key": "architect",
+      "path": ".aitl/agents/architect.md",
+      "diskHash": "6938ab99022e73e695115c94d08f5e41e01a1d2b68ebfc41aa1f2e03e285420f",
+      "mongoHash": "6938ab99022e73e695115c94d08f5e41e01a1d2b68ebfc41aa1f2e03e285420f",
+      "mongoVersion": null,
+      "updatedAt": "2026-07-11T23:56:49.027Z",
+      "syncedAt": "2026-07-12T00:18:33.518Z"
+    },
+    {
+      "entity": "agent",
+      "key": "devops",
+      "path": ".aitl/agents/devops.md",
+      "diskHash": "de5d6dde9d08ac86cea2e23307c37bd341715c66dc11e5fb9aea42fcb6c18ee9",
+      "mongoHash": "de5d6dde9d08ac86cea2e23307c37bd341715c66dc11e5fb9aea42fcb6c18ee9",
+      "mongoVersion": null,
+      "updatedAt": "2026-07-11T23:56:48.752Z",
+      "syncedAt": "2026-07-12T00:18:33.518Z"
+    },
+    {
+      "entity": "agent",
+      "key": "devsecops",
+      "path": ".aitl/agents/devsecops.md",
+      "diskHash": "045452dbe8298a67cd4d1c6645b19277c01be3dc310f4e9911a5d179746df3d9",
+      "mongoHash": "045452dbe8298a67cd4d1c6645b19277c01be3dc310f4e9911a5d179746df3d9",
+      "mongoVersion": null,
+      "updatedAt": "2026-07-11T23:56:49.162Z",
+      "syncedAt": "2026-07-12T00:18:33.518Z"
+    },
+    {
+      "entity": "agent",
+      "key": "qa",
+      "path": ".aitl/agents/qa.md",
+      "diskHash": "a08b791a804ddcbe5b7db0349a6009abe81763a2b91f595b8e90a13ef15e07c6",
+      "mongoHash": "a08b791a804ddcbe5b7db0349a6009abe81763a2b91f595b8e90a13ef15e07c6",
+      "mongoVersion": null,
+      "updatedAt": "2026-07-11T23:56:48.891Z",
+      "syncedAt": "2026-07-12T00:18:33.518Z"
+    },
+    {
+      "entity": "agent",
+      "key": "security",
+      "path": ".aitl/agents/security.md",
+      "diskHash": "f4d52b49c920fd2407bd1239773ec712ce1e3243a98a2da7851db9f7000492f8",
+      "mongoHash": "f4d52b49c920fd2407bd1239773ec712ce1e3243a98a2da7851db9f7000492f8",
+      "mongoVersion": null,
+      "updatedAt": "2026-07-11T23:56:48.614Z",
+      "syncedAt": "2026-07-12T00:18:33.518Z"
+    },
+    {
+      "entity": "skill",
+      "key": "definition-builder",
+      "path": ".aitl/skills/definition-builder.md",
+      "diskHash": "e6e66cbb452c3623f8bd5518347f08bb3db21bec383d80f18534b3717315829f",
+      "mongoHash": "e6e66cbb452c3623f8bd5518347f08bb3db21bec383d80f18534b3717315829f",
+      "mongoVersion": null,
+      "updatedAt": "2026-07-11T23:56:48.402Z",
+      "syncedAt": "2026-07-12T00:18:33.518Z"
+    },
+    {
+      "entity": "skill",
+      "key": "repo-indexer",
+      "path": ".aitl/skills/repo-indexer.md",
+      "diskHash": "fc528bd212433392308b1c99ba05debfc9660df222e47e4829ffa4c48e8acece",
+      "mongoHash": "fc528bd212433392308b1c99ba05debfc9660df222e47e4829ffa4c48e8acece",
+      "mongoVersion": null,
+      "updatedAt": "2026-07-11T23:56:48.402Z",
+      "syncedAt": "2026-07-12T00:18:33.518Z"
+    }
+  ]
+}

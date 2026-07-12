@@ -1,0 +1,4 @@
+build/
+*.ppm
+out.png
+compile_commands.json

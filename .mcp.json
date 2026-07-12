@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "aitl-js": {
+      "command": "npm",
+      "args": [
+        "--prefix",
+        "/home/eversuelo/Code/thesis-harness/AITL-Harness-JS",
+        "run",
+        "mcp",
+        "--silent"
+      ]
+    }
+  }
+}

@@ -1,0 +1,147 @@
+# CLAUDE.md — Proyecto "Rayo": Ray Tracer PBR extensible (CPU + GPU/Vulkan)
+
+> Este archivo es el contexto persistente para Claude Code. Léelo completo antes de tocar código.
+> Las decisiones de fondo viven en `docs/adr/`. La arquitectura detallada en `docs/02-arquitectura.md`.
+
+## Qué es este proyecto
+
+Ray tracer basado en **Physically Based Rendering** con tres backends sobre un mismo núcleo de dominio:
+
+1. **Offline CPU** ("foto"): path tracer multihilo de referencia. Es la **fuente de verdad**.
+2. **Offline GPU** ("foto"): path tracer en compute shaders (Vulkan 1.3).
+3. **Tiempo real GPU** (interactivo): Vulkan con ray queries sobre BLAS/TLAS, ventana con acumulación progresiva.
+
+Frontend: una **CLI** (`rayo`) que carga escenas declarativas (JSON validado por schema) y decide entre
+producir una imagen (`rayo render`) o abrir una sesión interactiva (`rayo view`).
+
+Es un proyecto **educativo de nivel licenciatura** con arquitectura seria: se prioriza corrección física,
+claridad y extensibilidad sobre rendimiento extremo. Referencia teórica principal: https://www.pbr-book.org/ (PBRT 4ª ed.).
+
+## No-objetivos (por ahora)
+
+- No es motor de juego, ni editor con GUI, ni herramienta de producción.
+- Sin animación esquelética, sin física de cuerpos rígidos, sin audio, sin render distribuido/multi-GPU.
+- Render espectral, volúmenes y denoising avanzado (SVGF/OIDN): fuera de alcance inicial (candidatos a ADR futuro).
+
+## Stack
+
+- **C++20**, CMake ≥ 3.26 + presets, Ninja. Dependencias vía `FetchContent`.
+- Tests: **Catch2 v3**. Sanitizers (ASan/UBSan) activos en preset `debug`.
+- GPU: **Vulkan 1.3** + volk + VMA + vk-bootstrap + GLFW + Dear ImGui. Shaders GLSL → SPIR-V (`glslc`).
+- Imágenes: HDR interno `float` RGB lineal; salida PNG con `stb_image_write` (sRGB al final).
+- Mallas: tinyobjloader (OBJ) en F4; cgltf (glTF) después.
+- CLI: CLI11. Comparación de imágenes: FLIP (NVIDIA) o SSIM propio.
+
+## Mapa del repo (objetivo)
+
+```
+rayo/
+├── CLAUDE.md
+├── CMakeLists.txt / CMakePresets.json
+├── docs/
+│   ├── adr/                      # ADR-0000..0012 (decisiones vigentes)
+│   ├── 01-learning-path.md
+│   ├── 02-arquitectura.md
+│   ├── 03-instrucciones-proyecto.md
+│   └── 04-bibliografia.md
+├── schemas/scene.schema.json     # versionado (ADR-0005)
+├── scenes/                       # three-spheres.json, cornell.json, car-cam.json...
+├── shaders/                      # GLSL → SPIR-V (compilados a build/)
+├── src/
+│   ├── math/                     # rt::math header-only (ADR-0009)
+│   ├── core/                     # dominio: scene, shapes, materials, integrators,
+│   │                             # samplers, cameras, film, lights (sin I/O, sin GPU)
+│   ├── scene_io/                 # parser JSON + validación + loaders de mallas
+│   ├── backends/
+│   │   ├── cpu/                  # offline CPU (referencia)
+│   │   ├── vk_common/            # contexto Vulkan compartido (device, VMA, upload)
+│   │   ├── vk_compute/           # offline GPU (megakernel compute)
+│   │   └── vk_rt/                # tiempo real (ray query + swapchain + ImGui)
+│   ├── physics/                  # capa opt-in: cámara física, exposición, motion, rigs (ADR-0010)
+│   └── cli/                      # binario `rayo`
+├── tests/
+│   ├── unit/                     # math, intersecciones, samplers, parsing, BSDF
+│   ├── golden/                   # imágenes de referencia + comparador
+│   └── parity/                   # CPU vs GPU (misma escena, tolerancia FLIP)
+└── tools/                        # scripts: regenerar goldens, bench
+```
+
+## Invariantes de arquitectura — NO romper
+
+1. `src/core` no incluye headers de Vulkan, GLFW, stb, JSON ni de ningún backend. Solo `src/math` y std.
+2. Toda figura, material, integrador, cámara y backend se registra en su **factory**. El parser de escenas
+   nunca hace `if/else` por tipo concreto (ADR-0006, 0007, 0008).
+3. La `Scene` de dominio es agnóstica al backend; cada backend la **compila** a su representación
+   (punteros+BVH en CPU, buffers planos en vk_compute, BLAS/TLAS en vk_rt) (ADR-0003).
+4. El backend **CPU es la referencia**: todo backend GPU debe pasar `tests/parity` (FLIP medio bajo umbral).
+5. Todo RNG recibe **semilla explícita**. Mismo `(escena, semilla, spp)` ⇒ imagen reproducible en CPU.
+6. Unidades: **metros, radianes, radiancia lineal**. Nada de gamma dentro del pipeline; sRGB solo al
+   escribir PNG o presentar al swapchain.
+7. Convenciones: sistema **mano derecha, +Y arriba, cámara mira −Z**, matrices column-major.
+   El backend Vulkan absorbe las diferencias (Y-flip, depth [0,1]) — nunca el core (ADR-0009).
+8. Cambiar una decisión de `docs/adr/` requiere un ADR nuevo que la reemplace (estado *Superseded*).
+
+## Flujo de trabajo esperado (para Claude)
+
+- Antes de implementar algo que toque interfaces públicas: leer ADRs relevantes y `docs/02-arquitectura.md`.
+- **TDD donde rinde**: math, intersecciones, samplers, parsing y BSDFs (tests de reciprocidad y
+  *white furnace*, ver ADR-0012) se escriben con test primero.
+- Checklist al añadir figura/material/integrador nuevo:
+  implementación + registro en factory + entrada en `scene.schema.json` + tests unitarios +
+  escena de ejemplo + golden image + (desde F5) intersector/BSDF espejo en GLSL con test de paridad.
+- Si una decisión afecta a >1 módulo, es difícil de revertir o implica un trade-off no obvio y no está
+  cubierta por un ADR: **proponer ADR** con la plantilla `docs/adr/0000` antes de codificar.
+- No optimizar sin medir. Perf va después de corrección (goldens primero, luego bench).
+- Preguntar al usuario solo ante ambigüedad de producto (alcance, UX de CLI). Lo técnico se decide con
+  criterio y se documenta.
+
+## Estado actual / fase
+
+> Actualizar esta sección conforme avance el proyecto.
+
+- **Fase actual: F0 — Bootstrap.**
+- Roadmap F0→F7 y su mapeo al learning path: ver `docs/03-instrucciones-proyecto.md`.
+
+## Comandos
+
+```bash
+cmake --preset debug && cmake --build --preset debug
+ctest --preset debug --output-on-failure
+
+# Foto (offline)
+./build/debug/rayo render scenes/three-spheres.json -o out.png --backend cpu --spp 64 --seed 7
+
+# Interactivo (tiempo real)
+./build/debug/rayo view scenes/cornell.json --backend vk-rt
+
+# Utilidades
+./build/debug/rayo validate scenes/cornell.json
+./build/debug/rayo info --backends
+```
+
+## Definition of Done (cada feature/PR)
+
+- [ ] Compila sin warnings nuevos (`-Wall -Wextra -Wpedantic`) y pasa clang-format.
+- [ ] Tests nuevos/actualizados en verde; goldens regenerados **solo** con justificación escrita en el commit.
+- [ ] No viola invariantes 1–8 (en especial dependencias de `core`).
+- [ ] Docs/ADR actualizados si cambió una interfaz pública o una decisión.
+- [ ] Escena de ejemplo actualizada si se añadió capacidad visible al usuario.
+
+## Primer encargo sugerido (F0)
+
+1. Esqueleto CMake con presets `debug`/`release`, Catch2 vía FetchContent, clang-format.
+2. `src/math`: `Vec2/Vec3/Point3/Normal3`, `Mat4` (+inversa), `Ray`, `Aabb`, `Interval`, `reflect/refract`,
+   utilidades de conversión lineal↔sRGB. Tests unitarios exhaustivos.
+3. `src/core/film`: framebuffer HDR + escritura PPM y PNG.
+4. CLI mínima: `rayo render --demo -o gradient.png` que escribe un degradado (valida pipeline de salida).
+5. CI local: script `tools/check.sh` (build + tests + format).
+
+## AITL
+
+Este repo usa el harness AITL como memoria durable (proyecto `ray-tracer-learning`, MCP `aitl-js`).
+Consulta la memoria ANTES de decidir y persiste lo aprendido DESPUÉS.
+
+- Contexto por prompt: `aitl hydrate --project ray-tracer-learning --no-vector`
+- Captura de sesión:   `aitl capture-session --project ray-tracer-learning`
+- Búsqueda semántica:  `aitl search "<query>" --project ray-tracer-learning`
+- Espejo markdown:     `aitl sync --project ray-tracer-learning`
