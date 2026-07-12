@@ -1,5 +1,6 @@
 #include "scene_io/parser.hpp"
 #include "scene_io/json.hpp"
+#include "scene_io/obj_loader.hpp"
 #include "core/factory.hpp"
 #include <fstream>
 #include <iostream>
@@ -22,6 +23,8 @@ core::ParamSet params_from_json(const json& obj) {
         const json& v = it.value();
         if (v.is_number()) {
             ps.set(it.key(), {v.get<float>()});
+        } else if (v.is_string()) {
+            ps.set_string(it.key(), v.get<std::string>());
         } else if (v.is_array()) {
             std::vector<float> vals;
             bool ok = true;
@@ -39,6 +42,7 @@ core::ParamSet params_from_json(const json& obj) {
 
 bool Parser::load_json(const std::string& filename, core::Scene& out_scene) {
     core::register_builtin_types(); // idempotente
+    register_scene_io_types();      // tipos con I/O de archivos ("mesh")
 
     std::ifstream file(filename);
     if (!file.is_open()) {
@@ -120,7 +124,13 @@ bool Parser::load_json(const std::string& filename, core::Scene& out_scene) {
                 core::ParamSet ps = params_from_json(jshape);
                 auto shape = core::ShapeFactory::instance().create(shape_type, ps, mat);
                 if (!shape) {
-                    std::cerr << "Figura desconocida: '" << shape_type << "' en " << filename << "\n";
+                    // Tipo registrado que falló en construir (p. ej. OBJ inexistente)
+                    // ya reportó su motivo a stderr; distinguirlo del tipo desconocido.
+                    if (core::ShapeFactory::instance().has(shape_type))
+                        std::cerr << "No se pudo construir la figura '" << shape_type
+                                  << "' en " << filename << " (detalle arriba)\n";
+                    else
+                        std::cerr << "Figura desconocida: '" << shape_type << "' en " << filename << "\n";
                     return false;
                 }
                 out_scene.world.add(shape);

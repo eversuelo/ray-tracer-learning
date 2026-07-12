@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "background": [0.0, 0.0, 0.0],
+  "camera": {
+    "position": [0.0, 1.15, 3.4],
+    "look_at": [0.0, 0.72, 0.0],
+    "fov_y": 34.0,
+    "defocus_angle": 0.0,
+    "focus_dist": 3.4
+  },
+  "render": {
+    "resolution": [800, 450],
+    "spp": 128,
+    "seed": 7,
+    "integrator": { "max_depth": 50 }
+  },
+  "objects": [
+    {
+      "shape": { "type": "mesh", "path": "scenes/assets/cyclorama.obj",
+                 "translate": [0, 0, 0], "scale": 1.0, "rotate_y": 0.0 },
+      "material": { "type": "lambertian", "albedo": [0.80, 0.80, 0.80] }
+    },
+    {
+      "shape": { "type": "mesh", "path": "scenes/assets/shaderball.obj",
+                 "translate": [0, 0, 0], "scale": 1.0, "rotate_y": 25.0 },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] }
+    },
+    {
+      "shape": { "type": "quad", "Q": [-1.25, 3.5, -0.9],
+                 "u": [2.5, 0.0, 0.0], "v": [0.0, 0.0, 1.8] },
+      "material": { "type": "diffuse_light", "emit": [10.0, 10.0, 10.0] }
+    }
+  ]
+}

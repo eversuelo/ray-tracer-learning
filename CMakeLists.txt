@@ -46,8 +46,8 @@ target_link_libraries(core PUBLIC math)
 add_library(io src/io/image_writer.cpp)
 target_link_libraries(io PUBLIC core)
 
-# scene_io (parser JSON declarativo)
-add_library(scene_io src/scene_io/parser.cpp)
+# scene_io (parser JSON declarativo + loader de mallas OBJ)
+add_library(scene_io src/scene_io/parser.cpp src/scene_io/obj_loader.cpp)
 target_link_libraries(scene_io PUBLIC core)
 
 # backends/cpu (OfflineRenderer multihilo + BVH; referencia de corrección, ADR-0018)
@@ -67,6 +67,7 @@ add_executable(unit_tests
     tests/unit/test_factory.cpp
     tests/unit/test_bvh.cpp
     tests/unit/test_torus.cpp
+    tests/unit/test_triangle.cpp
 )
 target_link_libraries(unit_tests PRIVATE Catch2::Catch2WithMain core scene_io backends_cpu)
 

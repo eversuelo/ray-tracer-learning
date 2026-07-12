@@ -99,7 +99,17 @@ rayo/
 
 > Actualizar esta sección conforme avance el proyecto.
 
-- **Fase actual: F4 (estructural) — BVH + backend CPU multihilo (ADR-0018, SPEC-B02).**
+- **Fase actual: F4 (mallas) — mallas trianguladas + loader OBJ (ADR-0019, SPEC-M01).**
+  `core/triangle.hpp` (`TriangleMesh` con buffers compartidos + `Triangle` Möller–Trumbore,
+  normal de shading baricéntrica); loader OBJ propio en `scene_io/obj_loader.{hpp,cpp}` (v/vn/f,
+  abanico, normales por área si faltan; transform `scale→rotate_y→translate` horneada). Shape
+  `"mesh"` registrada desde scene_io (`register_scene_io_types`); `ParamSet` acepta strings
+  (`path`). Material emisivo en mesh = error (sin muestreo de área de triángulos). Cada malla se
+  compila a su propio `Bvh` anidado en el BVH del mundo. Assets: `tools/gen-shaderball.py` (~21k
+  tris) y `tools/gen-cyclorama.py` → `scenes/assets/`; escena `m01-shaderball-smoke.json` (13.6 s
+  @ 800×450/128spp vs 21.7 s de cornell-canonica a igual spp/píxeles). Tests en
+  `tests/unit/test_triangle.cpp`.
+- **F4 (estructural) — BVH + backend CPU multihilo (ADR-0018, SPEC-B02).**
   Path tracer iterativo con NEE + MIS de dos muestras (power heuristic), emisión unidireccional y RR
   sobre throughput; tests de furnace/reciprocidad/Jacobiano en `tests/unit/test_integrator.cpp`.
   Deuda de núcleo pagada antes en ADR-0017/SPEC-B01. (Las mallas OBJ de F4 quedan para SPEC-M01.)
@@ -120,7 +130,7 @@ rayo/
   `schemas/scene.schema.json` (schema = documentación fiel, sincronizado en ADR-0017); BVH sin SAH
   ni `intersect_p` dedicado para shadow rays (ADR-0018).
 - **Nota de entorno**: si no hay cmake/ninja (p. ej. esta máquina), build manual:
-  `g++ -std=c++20 -O3 -DNDEBUG -Isrc -pthread -o build/rayo src/cli/main.cpp src/scene_io/parser.cpp src/core/film.cpp src/io/image_writer.cpp src/backends/cpu/cpu_renderer.cpp`
+  `g++ -std=c++20 -O3 -DNDEBUG -Isrc -pthread -o build/rayo src/cli/main.cpp src/scene_io/parser.cpp src/scene_io/obj_loader.cpp src/core/film.cpp src/io/image_writer.cpp src/backends/cpu/cpu_renderer.cpp`
   (por eso `src/CLI/CLI.hpp` y `src/scene_io/json.hpp` están vendorados — no borrarlos).
 - Roadmap F0→F7 y su mapeo al learning path: ver `docs/03-instrucciones-proyecto.md`.
 

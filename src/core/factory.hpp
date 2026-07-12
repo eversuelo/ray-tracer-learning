@@ -26,6 +26,15 @@ public:
     void set(const std::string& key, std::vector<float> values) { data_[key] = std::move(values); }
     bool has(const std::string& key) const { return data_.count(key) > 0; }
 
+    // Parámetros de texto (p. ej. "path" de una malla — SPEC-M01).
+    void set_string(const std::string& key, std::string value) { strings_[key] = std::move(value); }
+    bool has_string(const std::string& key) const { return strings_.count(key) > 0; }
+
+    std::string string(const std::string& key, const std::string& def) const {
+        auto it = strings_.find(key);
+        return it == strings_.end() ? def : it->second;
+    }
+
     float number(const std::string& key, float def) const {
         auto it = data_.find(key);
         if (it == data_.end() || it->second.empty()) return def;
@@ -40,6 +49,7 @@ public:
 
 private:
     std::unordered_map<std::string, std::vector<float>> data_;
+    std::unordered_map<std::string, std::string> strings_;
 };
 
 using MaterialCreator = std::function<std::shared_ptr<Material>(const ParamSet&)>;

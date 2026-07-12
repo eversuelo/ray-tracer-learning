@@ -41,10 +41,10 @@
         "type": "object",
         "properties": {
           "shape": {
-            "$comment": "Figuras registradas en ShapeFactory: 'sphere' (center, radius), 'quad' (Q, u, v) y 'torus' (center, axis, major_radius, minor_radius). Añadir una figura nueva = register_type() en core/factory.hpp, no tocar el parser.",
+            "$comment": "Figuras registradas en ShapeFactory: 'sphere' (center, radius), 'quad' (Q, u, v), 'torus' (center, axis, major_radius, minor_radius) y 'mesh' (path OBJ + translate/scale/rotate_y, SPEC-M01; material emisivo prohibido en mesh). Añadir una figura nueva = register_type() en core/factory.hpp (o scene_io si hace I/O), no tocar el parser.",
             "type": "object",
             "properties": {
-              "type": { "type": "string", "enum": ["sphere", "quad", "torus"] },
+              "type": { "type": "string", "enum": ["sphere", "quad", "torus", "mesh"] },
               "center": { "$comment": "sphere/torus: centro.", "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
               "radius": { "$comment": "sphere: radio. Puede ser negativo (esfera hueca, invierte la normal).", "type": "number" },
               "Q": { "$comment": "quad: esquina de origen.", "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
@@ -52,7 +52,11 @@
               "v": { "$comment": "quad: segunda arista (normal = normalize(cross(u,v))).", "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
               "axis": { "$comment": "torus: normal del plano del anillo (eje de revolución). Se normaliza; default [0,1,0] (+Y).", "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
               "major_radius": { "$comment": "torus: radio mayor R (del centro al centro del tubo). Default 1.0.", "type": "number" },
-              "minor_radius": { "$comment": "torus: radio menor r (del tubo). Default 0.3. Para ver el agujero, R > r.", "type": "number" }
+              "minor_radius": { "$comment": "torus: radio menor r (del tubo). Default 0.3. Para ver el agujero, R > r.", "type": "number" },
+              "path": { "$comment": "mesh: ruta al OBJ (relativa al cwd, como el resto de la CLI). Obligatorio.", "type": "string" },
+              "translate": { "$comment": "mesh: traslación aplicada al cargar (bake). Orden: scale → rotate_y → translate.", "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+              "scale": { "$comment": "mesh: escala uniforme. Default 1.0.", "type": "number" },
+              "rotate_y": { "$comment": "mesh: rotación alrededor de +Y en grados. Default 0.", "type": "number" }
             },
             "required": ["type"]
           },
