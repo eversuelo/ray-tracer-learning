@@ -1,17 +1,45 @@
 #include "scene_io/parser.hpp"
 #include "scene_io/json.hpp"
-#include "core/sphere.hpp"
-#include "core/quad.hpp"
-#include "core/material.hpp"
+#include "core/factory.hpp"
 #include <fstream>
 #include <iostream>
+#include <vector>
 
 using json = nlohmann::json;
 
 namespace rt {
 namespace scene_io {
 
+namespace {
+
+// Traduce un objeto JSON a un ParamSet agnóstico (invariante 1: core no ve JSON).
+// Copia genéricamente todo par clave→valor numérico o array de números, saltando
+// "type". Así el parser no conoce los campos concretos de cada figura/material.
+core::ParamSet params_from_json(const json& obj) {
+    core::ParamSet ps;
+    for (auto it = obj.begin(); it != obj.end(); ++it) {
+        if (it.key() == "type") continue;
+        const json& v = it.value();
+        if (v.is_number()) {
+            ps.set(it.key(), {v.get<float>()});
+        } else if (v.is_array()) {
+            std::vector<float> vals;
+            bool ok = true;
+            for (const auto& e : v) {
+                if (e.is_number()) vals.push_back(e.get<float>());
+                else { ok = false; break; }
+            }
+            if (ok && !vals.empty()) ps.set(it.key(), std::move(vals));
+        }
+    }
+    return ps;
+}
+
+} // namespace
+
 bool Parser::load_json(const std::string& filename, core::Scene& out_scene) {
+    core::register_builtin_types(); // idempotente
+
     std::ifstream file(filename);
     if (!file.is_open()) {
         std::cerr << "No se pudo abrir el archivo de escena: " << filename << "\n";
@@ -41,9 +69,13 @@ bool Parser::load_json(const std::string& filename, core::Scene& out_scene) {
                 if (jrender.contains("integrator") && jrender["integrator"].contains("max_depth")) {
                     out_scene.camera.max_depth = jrender["integrator"]["max_depth"];
                 }
+                // Semilla opcional en el JSON (precedencia: flag CLI > JSON > default).
+                if (jrender.contains("seed")) {
+                    out_scene.camera.seed = jrender["seed"].get<uint64_t>();
+                }
             }
         }
-        
+
         if (jcam.contains("fov_y")) out_scene.camera.vfov = jcam["fov_y"];
         if (jcam.contains("position")) {
             auto p = jcam["position"];
@@ -63,65 +95,39 @@ bool Parser::load_json(const std::string& filename, core::Scene& out_scene) {
         out_scene.camera.background = math::Spectrum(b[0], b[1], b[2]);
     }
 
-    // Parse Objects
+    // Parse Objects — vía factories, sin ramificar por tipo concreto (invariante 2).
     if (j.contains("objects")) {
         for (const auto& jobj : j["objects"]) {
             std::shared_ptr<core::Material> mat;
-            bool is_emissive = false;
 
             if (jobj.contains("material")) {
                 auto jmat = jobj["material"];
                 std::string type = jmat.value("type", "lambertian");
-                if (type == "lambertian" || type == "principled") {
-                    math::Spectrum albedo(0.5,0.5,0.5);
-                    if (jmat.contains("albedo")) albedo = math::Spectrum(jmat["albedo"][0], jmat["albedo"][1], jmat["albedo"][2]);
-                    if (jmat.contains("base_color")) albedo = math::Spectrum(jmat["base_color"][0], jmat["base_color"][1], jmat["base_color"][2]);
-                    mat = std::make_shared<core::Lambertian>(albedo);
-                } else if (type == "metal") {
-                    math::Spectrum albedo(1,1,1);
-                    float fuzz = 0;
-                    if (jmat.contains("albedo")) albedo = math::Spectrum(jmat["albedo"][0], jmat["albedo"][1], jmat["albedo"][2]);
-                    if (jmat.contains("fuzz")) fuzz = jmat["fuzz"];
-                    mat = std::make_shared<core::Metal>(albedo, fuzz);
-                } else if (type == "dielectric") {
-                    float ir = jmat.value("ior", 1.5f);
-                    mat = std::make_shared<core::Dielectric>(ir);
-                } else if (type == "diffuse_light" || type == "emissive") {
-                    math::Spectrum emit(1,1,1);
-                    if (jmat.contains("emit")) emit = math::Spectrum(jmat["emit"][0], jmat["emit"][1], jmat["emit"][2]);
-                    if (jmat.contains("radiance")) emit = math::Spectrum(jmat["radiance"][0], jmat["radiance"][1], jmat["radiance"][2]);
-                    mat = std::make_shared<core::DiffuseLight>(emit);
-                    is_emissive = true;
+                core::ParamSet ps = params_from_json(jmat);
+                mat = core::MaterialFactory::instance().create(type, ps);
+                if (!mat) {
+                    std::cerr << "Material desconocido: '" << type << "' en " << filename << "\n";
+                    return false;
                 }
             } else {
-                mat = std::make_shared<core::Lambertian>(math::Spectrum(0.5,0.5,0.5));
+                core::ParamSet empty;
+                mat = core::MaterialFactory::instance().create("lambertian", empty);
             }
 
             if (jobj.contains("shape")) {
                 auto jshape = jobj["shape"];
                 std::string shape_type = jshape.value("type", "");
-                std::shared_ptr<core::Hittable> shape;
-
-                if (shape_type == "sphere") {
-                    auto c = jshape["center"];
-                    math::Point3 center(c[0], c[1], c[2]);
-                    float radius = jshape.value("radius", 1.0f);
-                    shape = std::make_shared<core::Sphere>(center, radius, mat);
-                } else if (shape_type == "quad") {
-                    auto q = jshape["Q"];
-                    auto u = jshape["u"];
-                    auto v = jshape["v"];
-                    math::Point3 Q(q[0], q[1], q[2]);
-                    math::Vec3 U(u[0], u[1], u[2]);
-                    math::Vec3 V(v[0], v[1], v[2]);
-                    shape = std::make_shared<core::Quad>(Q, U, V, mat);
+                core::ParamSet ps = params_from_json(jshape);
+                auto shape = core::ShapeFactory::instance().create(shape_type, ps, mat);
+                if (!shape) {
+                    std::cerr << "Figura desconocida: '" << shape_type << "' en " << filename << "\n";
+                    return false;
                 }
-
-                if (shape) {
-                    out_scene.world.add(shape);
-                    if (is_emissive) {
-                        out_scene.lights.add(shape);
-                    }
+                out_scene.world.add(shape);
+                // Toda superficie con material emisivo entra al NEE (incluye esferas
+                // emisivas ahora que Sphere implementa sample()/pdf()).
+                if (mat->is_emissive()) {
+                    out_scene.lights.add(shape);
                 }
             }
         }

@@ -18,7 +18,8 @@ public:
     }
 
     virtual bool scatter(
-        const math::Ray& r_in, const HitRecord& rec, math::Spectrum& attenuation, math::Ray& scattered
+        const math::Ray& r_in, const HitRecord& rec, math::Spectrum& attenuation,
+        math::Ray& scattered, math::Rng& rng
     ) const = 0;
 
     virtual float pdf(const math::Vec3& wi, const math::Vec3& wo, const math::Normal3& n) const {
@@ -28,15 +29,21 @@ public:
     virtual math::Spectrum eval(const math::Vec3& wi, const math::Vec3& wo, const math::Normal3& n) const {
         return math::Spectrum(0,0,0);
     }
+
+    // Marca los materiales que aportan radiancia propia (luces). El parser lo usa
+    // para poblar la lista de luces muestreables sin ramificar por tipo concreto.
+    virtual bool is_emissive() const { return false; }
 };
 
 class DiffuseLight : public Material {
 public:
     DiffuseLight(math::Spectrum emit) : emit(emit) {}
 
-    bool scatter(const math::Ray& r_in, const HitRecord& rec, math::Spectrum& attenuation, math::Ray& scattered) const override {
+    bool scatter(const math::Ray& r_in, const HitRecord& rec, math::Spectrum& attenuation, math::Ray& scattered, math::Rng& rng) const override {
         return false;
     }
+
+    bool is_emissive() const override { return true; }
 
     // Emisión unidireccional (solo por la cara frontal). Sin esto, NEE contra
     // la cara trasera de una luz pegada a otra superficie diverge como 1/d².
@@ -52,9 +59,9 @@ class Lambertian : public Material {
 public:
     Lambertian(const math::Spectrum& a) : albedo(a) {}
 
-    bool scatter(const math::Ray& r_in, const HitRecord& rec, math::Spectrum& attenuation, math::Ray& scattered) const override {
+    bool scatter(const math::Ray& r_in, const HitRecord& rec, math::Spectrum& attenuation, math::Ray& scattered, math::Rng& rng) const override {
         (void)r_in;
-        auto scatter_direction = rec.normal + math::random_unit_vector();
+        auto scatter_direction = rec.normal + math::random_unit_vector(rng);
 
         // Catch degenerate scatter direction
         if (scatter_direction.length_squared() < 1e-8)
@@ -83,9 +90,9 @@ class Metal : public Material {
 public:
     Metal(const math::Spectrum& a, float f) : albedo(a), fuzz(f < 1 ? f : 1) {}
 
-    bool scatter(const math::Ray& r_in, const HitRecord& rec, math::Spectrum& attenuation, math::Ray& scattered) const override {
+    bool scatter(const math::Ray& r_in, const HitRecord& rec, math::Spectrum& attenuation, math::Ray& scattered, math::Rng& rng) const override {
         math::Vec3 reflected = math::reflect(math::unit_vector(r_in.direction()), rec.normal);
-        scattered = math::Ray(rec.p, reflected + fuzz * math::random_unit_vector());
+        scattered = math::Ray(rec.p, reflected + fuzz * math::random_unit_vector(rng));
         attenuation = albedo;
         return (math::dot(scattered.direction(), rec.normal) > 0);
     }
@@ -99,7 +106,7 @@ class Dielectric : public Material {
 public:
     Dielectric(float index_of_refraction) : ir(index_of_refraction) {}
 
-    bool scatter(const math::Ray& r_in, const HitRecord& rec, math::Spectrum& attenuation, math::Ray& scattered) const override {
+    bool scatter(const math::Ray& r_in, const HitRecord& rec, math::Spectrum& attenuation, math::Ray& scattered, math::Rng& rng) const override {
         attenuation = math::Spectrum(1.0, 1.0, 1.0);
         float refraction_ratio = rec.front_face ? (1.0 / ir) : ir;
 
@@ -110,7 +117,7 @@ public:
         bool cannot_refract = refraction_ratio * sin_theta > 1.0;
         math::Vec3 direction;
 
-        if (cannot_refract || reflectance(cos_theta, refraction_ratio) > math::random_float())
+        if (cannot_refract || reflectance(cos_theta, refraction_ratio) > math::random_float(rng))
             direction = math::reflect(unit_direction, rec.normal);
         else
             direction = math::refract(unit_direction, rec.normal, refraction_ratio);

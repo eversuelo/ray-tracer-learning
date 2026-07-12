@@ -25,9 +25,21 @@ sus dependencias no están aterrizadas.
 | 4 | [B06](backends/SPEC-B06-vk-rt-tiempo-real.md) | Backend vk-rt tiempo real | B03 (y B01) | Sí |
 | 5 | [I01](interactivas/SPEC-I01-sesion-interactiva-ux.md) | UX de sesión interactiva | B06 | Sí |
 | 5 | [I02](interactivas/SPEC-I02-escenas-interactivas.md) | Escenas interactivas | B06 (I01 deseable) | JSON + `tools/` |
+| 6 | [M01](estudio/SPEC-M01-mallas-obj-shaderball.md) | Mallas + OBJ + shader ball procedural | B01, B02 | Sí |
+| 6 | [M02](estudio/SPEC-M02-brdf-conductor-ggx.md) | BRDF conductor GGX (iso + anisotrópico) | B01 | Sí |
+| 6 | [M03](estudio/SPEC-M03-set-estudio-tonemap.md) | Set de estudio + tone mapping ACES | M01, B01 | Sí |
+| 6 | [M04](estudio/SPEC-M04-material-study-final.md) | Render final "Aluminium material study" | M01–M03 | No (solo JSON) |
+| 6 | [M05](estudio/SPEC-M05-mallas-externas-clay.md) | Mallas externas robustas + render clay | M01, B02 | Sí |
 
 \* B01 no depende técnicamente de las escenas, pero su criterio de aceptación las usa como corpus
 de no-regresión; conviene que existan primero.
+
+La **Ola 6** persigue la imagen objetivo `estudio/ref/target-material-study.png` (estudio de
+material tipo Behance: 5 shader balls de aluminio en set fotográfico). Referencia teórica de la
+ola: https://www.pbr-book.org/4ed/contents (§6.5 mallas, §9 reflection models, §12.5 area lights).
+**Coordinación multi-agente**: antes de tomar una spec, reclámala vía MCP aitl-js
+(`claim_task {project: "ray-tracer-learning", task_key: "SPEC-XXX"}`) y publica `task_done` al
+cerrar — hay más de un harness trabajando este repo.
 
 ## El repo en 60 segundos
 
@@ -42,17 +54,21 @@ de no-regresión; conviene que existan primero.
 
 ```bash
 # build manual (los headers CLI11.hpp y json.hpp están vendorados — NO borrarlos)
-g++ -std=c++20 -O3 -DNDEBUG -Isrc -o build/rayo \
-    src/cli/main.cpp src/scene_io/parser.cpp src/core/film.cpp
+g++ -std=c++20 -O3 -DNDEBUG -Isrc -pthread -o build/rayo \
+    src/cli/main.cpp src/scene_io/parser.cpp src/core/film.cpp src/io/image_writer.cpp \
+    src/backends/cpu/cpu_renderer.cpp
 
 ./build/rayo validate scenes/mi-escena.json      # solo comprueba parseo
 ./build/rayo render scenes/mi-escena.json -o out.png   # PNG si -o termina en .png; PPM si no
 ./build/rayo info --backends
 ```
 
-No existen los flags `--spp`, `--seed`, `--backend` ni `--width` (llegan con B01): resolución,
-spp y max_depth se leen **solo del JSON**. Para iterar en borrador, baja temporalmente
-`render.resolution`/`render.spp` en el JSON y restaura los valores finales antes de entregar.
+Desde B01 (ADR-0017) `rayo render` acepta `--spp N`, `--seed N`, `--depth N`
+(precedencia flag > JSON > default) y `--backend NAME` (por ahora solo `cpu`). Desde B02 (ADR-0018)
+acepta `--threads N` (0 = auto/`hardware_concurrency`; 1 = single-thread determinista) y el render
+usa BVH + multihilo por tiles. El flag `--width` no existe: la resolución se lee del JSON
+(`render.resolution`). Para iterar en borrador, baja el spp con `--spp` o la resolución del JSON y
+restaura los valores finales antes de entregar.
 
 ### Contrato real del formato de escena
 

@@ -28,7 +28,13 @@ public:
     virtual ~Hittable() = default;
     virtual bool hit(const math::Ray& r, math::Interval ray_t, HitRecord& rec) const = 0;
 
-    virtual ShapeSample sample(const math::Point3& ref) const {
+    // Caja envolvente en espacio de mundo. Prerrequisito del BVH (SPEC-B02):
+    // toda figura debe saber acotarse. Las figuras "delgadas" (quads) devuelven
+    // una caja engordada por Aabb::pad para no degenerar un slab.
+    virtual math::Aabb bounds() const = 0;
+
+    virtual ShapeSample sample(const math::Point3& ref, math::Rng& rng) const {
+        (void)ref; (void)rng;
         return ShapeSample{math::Point3(0,0,0), math::Normal3(0,1,0), 0.0f};
     }
 

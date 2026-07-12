@@ -1,17 +1,22 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Rayo Scene",
+  "$comment": "DOCUMENTACIÓN del contrato real del parser (src/scene_io/parser.cpp). El binario NO valida contra este schema (sería otra dependencia); se mantiene sincronizado a mano. Sincronizado en SPEC-B01 / ADR-0017.",
   "type": "object",
   "properties": {
     "version": { "type": "integer" },
+    "background": {
+      "$comment": "Radiancia de entorno lineal (default negro = solo luces explícitas).",
+      "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3
+    },
     "camera": {
       "type": "object",
       "properties": {
         "type": { "type": "string" },
         "position": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
         "look_at": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
-        "fov_y": { "type": "number" },
-        "defocus_angle": { "type": "number" },
+        "fov_y": { "$comment": "Grados.", "type": "number" },
+        "defocus_angle": { "$comment": "Grados; 0 = sin desenfoque.", "type": "number" },
         "focus_dist": { "type": "number" }
       }
     },
@@ -20,6 +25,7 @@
       "properties": {
         "resolution": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
         "spp": { "type": "integer" },
+        "seed": { "$comment": "Semilla RNG opcional. Precedencia: flag CLI --seed > JSON > default (7).", "type": "integer" },
         "integrator": {
           "type": "object",
           "properties": {
@@ -35,28 +41,35 @@
         "type": "object",
         "properties": {
           "shape": {
+            "$comment": "Figuras registradas en ShapeFactory: 'sphere' (center, radius) y 'quad' (Q, u, v). Añadir una figura nueva = register_type() en core/factory.hpp, no tocar el parser.",
             "type": "object",
             "properties": {
-              "type": { "type": "string" },
-              "center": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
-              "radius": { "type": "number" }
+              "type": { "type": "string", "enum": ["sphere", "quad"] },
+              "center": { "$comment": "sphere: centro.", "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+              "radius": { "$comment": "sphere: radio. Puede ser negativo (esfera hueca, invierte la normal).", "type": "number" },
+              "Q": { "$comment": "quad: esquina de origen.", "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+              "u": { "$comment": "quad: primera arista.", "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+              "v": { "$comment": "quad: segunda arista (normal = normalize(cross(u,v))).", "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
             },
             "required": ["type"]
           },
           "material": {
+            "$comment": "Materiales en MaterialFactory: lambertian/principled (albedo|base_color), metal (albedo, fuzz), dielectric (ior), diffuse_light/emissive (emit|radiance). Default lambertian gris si se omite el bloque.",
             "type": "object",
             "properties": {
-              "type": { "type": "string" },
+              "type": { "type": "string", "enum": ["lambertian", "principled", "metal", "dielectric", "diffuse_light", "emissive"] },
               "base_color": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
               "albedo": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
               "roughness": { "type": "number" },
               "fuzz": { "type": "number" },
-              "ior": { "type": "number" }
+              "ior": { "type": "number" },
+              "emit": { "$comment": "diffuse_light/emissive: radiancia emitida.", "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+              "radiance": { "$comment": "Alias de emit (tiene precedencia si ambos presentes).", "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
             },
             "required": ["type"]
           }
         },
-        "required": ["shape", "material"]
+        "required": ["shape"]
       }
     }
   },

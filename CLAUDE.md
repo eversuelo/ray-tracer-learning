@@ -99,14 +99,28 @@ rayo/
 
 > Actualizar esta sección conforme avance el proyecto.
 
-- **Fase actual: F3 — Integrador verificado (ADR-0016).** Path tracer iterativo con NEE +
-  MIS de dos muestras (power heuristic), emisión unidireccional y RR sobre throughput;
-  tests de furnace/reciprocidad/Jacobiano en `tests/unit/test_integrator.cpp`.
+- **Fase actual: F4 (estructural) — BVH + backend CPU multihilo (ADR-0018, SPEC-B02).**
+  Path tracer iterativo con NEE + MIS de dos muestras (power heuristic), emisión unidireccional y RR
+  sobre throughput; tests de furnace/reciprocidad/Jacobiano en `tests/unit/test_integrator.cpp`.
+  Deuda de núcleo pagada antes en ADR-0017/SPEC-B01. (Las mallas OBJ de F4 quedan para SPEC-M01.)
+- **Aceleración + backend (ADR-0018)**: BVH en `core/bvh.hpp` (split por mediana, recorrido
+  iterativo, `Hittable` composite) sobre `math::Aabb` (slabs + pad). El integrador se extrajo a
+  `core/integrator.hpp` (`PathIntegrator`); `Camera` solo genera rayos. Backend CPU formal en
+  `src/backends/cpu/` (`OfflineRenderer` multihilo por tiles). CLI: `--threads N` (0=auto).
+  **Benchmark E06** (`campo-esferas`, 800×450 @ 100 spp): baseline lineal 142.99 s → BVH 1-hilo
+  14.04 s (10.2×) → BVH+MT 20 hilos ~4.3 s (~33×). Tests de BVH/Aabb en `tests/unit/test_bvh.cpp`.
+- **Reproducibilidad**: RNG determinista `math::Rng` (PCG32), una semilla por píxel
+  (`seed, pixel_index`); mismo `(escena, seed, spp)` ⇒ PPM idéntico **e independiente del nº de
+  hilos** (1 hilo == N hilos byte a byte; verificado en cornell/E01/E06). Semilla por CLI `--seed`
+  (default 7) > JSON `render.seed` > default. Factories del parser (`core/factory.hpp`, sin
+  `if/else`). Escritura de imágenes en `src/io/` (stb fuera de core). Esferas emisivas muestreables
+  en NEE (`Sphere::sample/pdf`); radio negativo permitido.
 - Salida por defecto: **PPM** (`.png` opcional vía `-o`). Temas de repaso: `docs/05-temas-de-estudio.md`.
-- Deuda conocida: RNG sin semilla (invariante 5), `Metal fuzz>0` tratado como delta,
-  stb dentro de core (invariante 1), parser sin factories (invariante 2).
+- Deuda conocida: `Metal fuzz>0` tratado como delta (pdf 0 heredada); el binario no valida contra
+  `schemas/scene.schema.json` (schema = documentación fiel, sincronizado en ADR-0017); BVH sin SAH
+  ni `intersect_p` dedicado para shadow rays (ADR-0018).
 - **Nota de entorno**: si no hay cmake/ninja (p. ej. esta máquina), build manual:
-  `g++ -std=c++20 -O3 -DNDEBUG -Isrc -o build/rayo src/cli/main.cpp src/scene_io/parser.cpp src/core/film.cpp`
+  `g++ -std=c++20 -O3 -DNDEBUG -Isrc -pthread -o build/rayo src/cli/main.cpp src/scene_io/parser.cpp src/core/film.cpp src/io/image_writer.cpp src/backends/cpu/cpu_renderer.cpp`
   (por eso `src/CLI/CLI.hpp` y `src/scene_io/json.hpp` están vendorados — no borrarlos).
 - Roadmap F0→F7 y su mapeo al learning path: ver `docs/03-instrucciones-proyecto.md`.
 

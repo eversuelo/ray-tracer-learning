@@ -32,10 +32,17 @@ public:
         return hit_anything;
     }
 
-    ShapeSample sample(const math::Point3& ref) const override {
+    math::Aabb bounds() const override {
+        math::Aabb box; // vacía = identidad de la unión
+        for (const auto& object : objects)
+            box = math::Aabb(box, object->bounds());
+        return box;
+    }
+
+    ShapeSample sample(const math::Point3& ref, math::Rng& rng) const override {
         if (objects.empty()) return ShapeSample{};
-        auto int_random = static_cast<size_t>(math::random_float(0, 0.999999f) * objects.size());
-        return objects[int_random]->sample(ref);
+        auto int_random = static_cast<size_t>(math::random_float(rng, 0.0f, 0.999999f) * objects.size());
+        return objects[int_random]->sample(ref, rng);
     }
 
     float pdf(const math::Point3& ref, const math::Vec3& wi) const override {

@@ -3,7 +3,7 @@
 #include <cmath>
 #include <limits>
 #include <algorithm>
-#include <random>
+#include <cstdint>
 
 namespace rt {
 namespace math {
@@ -15,14 +15,49 @@ inline float degrees_to_radians(float degrees) {
     return degrees * Pi / 180.0f;
 }
 
-inline float random_float() {
-    static std::uniform_real_distribution<float> distribution(0.0, 1.0);
-    static std::mt19937 generator;
-    return distribution(generator);
-}
+// ---------------------------------------------------------
+// Rng — generador determinista PCG32 (O'Neill 2014).
+//   Estado explícito, sin variables globales mutables (invariante 5).
+//   El parámetro `seq` selecciona una secuencia ("stream") independiente:
+//   misma semilla + seq distinto ⇒ flujos decorrelacionados, lo que permite
+//   una Rng por píxel a partir de una única semilla global. Reproducibilidad:
+//   misma (semilla, seq) ⇒ misma secuencia de bits, en cualquier plataforma.
+// ---------------------------------------------------------
+class Rng {
+public:
+    Rng() : state_(0x853c49e6748fea9bULL), inc_(0xda3e39cb94b95bdbULL) {}
+    explicit Rng(uint64_t seed, uint64_t seq = 1u) { init(seed, seq); }
 
-inline float random_float(float min, float max) {
-    return min + (max - min) * random_float();
+    void init(uint64_t seed, uint64_t seq) {
+        state_ = 0u;
+        inc_ = (seq << 1u) | 1u;
+        next_u32();
+        state_ += seed;
+        next_u32();
+    }
+
+    uint32_t next_u32() {
+        uint64_t old = state_;
+        state_ = old * 6364136223846793005ULL + inc_;
+        uint32_t xorshifted = static_cast<uint32_t>(((old >> 18u) ^ old) >> 27u);
+        uint32_t rot = static_cast<uint32_t>(old >> 59u);
+        return (xorshifted >> rot) | (xorshifted << ((32u - rot) & 31u));
+    }
+
+    // Float en [0,1) con 24 bits de mantisa (nunca alcanza 1.0).
+    float next_float() {
+        return (next_u32() >> 8) * (1.0f / 16777216.0f);
+    }
+
+private:
+    uint64_t state_;
+    uint64_t inc_;
+};
+
+inline float random_float(Rng& rng) { return rng.next_float(); }
+
+inline float random_float(Rng& rng, float min, float max) {
+    return min + (max - min) * rng.next_float();
 }
 
 // ---------------------------------------------------------
@@ -58,12 +93,12 @@ public:
     float length_squared() const { return e[0]*e[0] + e[1]*e[1] + e[2]*e[2]; }
     float length() const { return std::sqrt(length_squared()); }
 
-    static Vec3 random() {
-        return Vec3(random_float(), random_float(), random_float());
+    static Vec3 random(Rng& rng) {
+        return Vec3(random_float(rng), random_float(rng), random_float(rng));
     }
 
-    static Vec3 random(float min, float max) {
-        return Vec3(random_float(min,max), random_float(min,max), random_float(min,max));
+    static Vec3 random(Rng& rng, float min, float max) {
+        return Vec3(random_float(rng,min,max), random_float(rng,min,max), random_float(rng,min,max));
     }
 };
 
@@ -110,29 +145,29 @@ inline float max_component(const Vec3& v) {
     return std::fmax(v.e[0], std::fmax(v.e[1], v.e[2]));
 }
 
-inline Vec3 random_in_unit_sphere() {
+inline Vec3 random_in_unit_sphere(Rng& rng) {
     while (true) {
-        auto p = Vec3::random(-1,1);
+        auto p = Vec3::random(rng, -1, 1);
         if (p.length_squared() < 1)
             return p;
     }
 }
 
-inline Vec3 random_unit_vector() {
-    return unit_vector(random_in_unit_sphere());
+inline Vec3 random_unit_vector(Rng& rng) {
+    return unit_vector(random_in_unit_sphere(rng));
 }
 
-inline Vec3 random_on_hemisphere(const Vec3& normal) {
-    Vec3 on_unit_sphere = random_unit_vector();
+inline Vec3 random_on_hemisphere(const Vec3& normal, Rng& rng) {
+    Vec3 on_unit_sphere = random_unit_vector(rng);
     if (dot(on_unit_sphere, normal) > 0.0) // In the same hemisphere as the normal
         return on_unit_sphere;
     else
         return -on_unit_sphere;
 }
 
-inline Vec3 random_in_unit_disk() {
+inline Vec3 random_in_unit_disk(Rng& rng) {
     while (true) {
-        auto p = Vec3(random_float(-1,1), random_float(-1,1), 0);
+        auto p = Vec3(random_float(rng, -1, 1), random_float(rng, -1, 1), 0);
         if (p.length_squared() < 1)
             return p;
     }
@@ -160,6 +195,10 @@ public:
     Point3 origin() const { return orig; }
     Vec3 direction() const { return dir; }
 
+    // Accesores por referencia (evitan copias en rutas calientes: Aabb::hit).
+    const Point3& origin_ref() const { return orig; }
+    const Vec3& direction_ref() const { return dir; }
+
     Point3 at(float t) const {
         return orig + t * dir;
     }
@@ -182,10 +221,19 @@ public:
     bool contains(float x) const { return min <= x && x <= max; }
     bool surrounds(float x) const { return min < x && x < max; }
 
+    float size() const { return max - min; }
+
     float clamp(float x) const {
         if (x < min) return min;
         if (x > max) return max;
         return x;
+    }
+
+    // Devuelve el intervalo engordado simétricamente en `delta` (patrón RTNW pad):
+    // convierte cajas degeneradas (quads infinitamente delgados) en slabs finitos.
+    Interval expand(float delta) const {
+        float pad = delta / 2.0f;
+        return Interval(min - pad, max + pad);
     }
 
     static const Interval empty, universe;
@@ -193,6 +241,89 @@ public:
 
 inline const Interval Interval::empty = Interval(+Infinity, -Infinity);
 inline const Interval Interval::universe = Interval(-Infinity, +Infinity);
+
+// ---------------------------------------------------------
+// Aabb — caja alineada a ejes (axis-aligned bounding box).
+//   Representada como tres slabs (Interval por eje). Intersección rayo-caja por
+//   el método de los slabs, robusto ante rayos paralelos a un eje (dir[a]==0 ⇒
+//   t0/t1 = ±inf, y las comparaciones con ray_t lo resuelven). Referencia:
+//   RTNW "Ray Tracing: The Next Week" §Bounding Volume Hierarchies + PBRT §3.1.2.
+// ---------------------------------------------------------
+class Aabb {
+public:
+    Interval x, y, z; // Interval() por defecto = vacío (min=+inf, max=-inf)
+
+    Aabb() {}
+    Aabb(const Interval& ix, const Interval& iy, const Interval& iz)
+        : x(ix), y(iy), z(iz) { pad_to_minimums(); }
+
+    // Caja mínima que contiene ambos puntos (esquinas en cualquier orden).
+    Aabb(const Point3& a, const Point3& b) {
+        x = Interval(std::fmin(a.x(), b.x()), std::fmax(a.x(), b.x()));
+        y = Interval(std::fmin(a.y(), b.y()), std::fmax(a.y(), b.y()));
+        z = Interval(std::fmin(a.z(), b.z()), std::fmax(a.z(), b.z()));
+        pad_to_minimums();
+    }
+
+    // Unión de dos cajas (para construir nodos internos del BVH).
+    Aabb(const Aabb& b0, const Aabb& b1) {
+        x = Interval(std::fmin(b0.x.min, b1.x.min), std::fmax(b0.x.max, b1.x.max));
+        y = Interval(std::fmin(b0.y.min, b1.y.min), std::fmax(b0.y.max, b1.y.max));
+        z = Interval(std::fmin(b0.z.min, b1.z.min), std::fmax(b0.z.max, b1.z.max));
+    }
+
+    const Interval& axis_interval(int n) const {
+        if (n == 1) return y;
+        if (n == 2) return z;
+        return x;
+    }
+
+    // Slab test. NO modifica el ray_t del llamante (lo copia por valor).
+    bool hit(const Ray& r, Interval ray_t) const {
+        const Point3& orig = r.origin_ref();
+        const Vec3& dir = r.direction_ref();
+
+        for (int a = 0; a < 3; ++a) {
+            const Interval& ax = axis_interval(a);
+            float adinv = 1.0f / dir[a];
+
+            float t0 = (ax.min - orig[a]) * adinv;
+            float t1 = (ax.max - orig[a]) * adinv;
+
+            if (t0 < t1) {
+                if (t0 > ray_t.min) ray_t.min = t0;
+                if (t1 < ray_t.max) ray_t.max = t1;
+            } else {
+                if (t1 > ray_t.min) ray_t.min = t1;
+                if (t0 < ray_t.max) ray_t.max = t0;
+            }
+            if (ray_t.max <= ray_t.min) return false;
+        }
+        return true;
+    }
+
+    // Eje más largo — criterio de partición del BVH (split por el eje mayor).
+    int longest_axis() const {
+        float xs = x.size(), ys = y.size(), zs = z.size();
+        if (xs > ys) return xs > zs ? 0 : 2;
+        return ys > zs ? 1 : 2;
+    }
+
+    Point3 centroid() const {
+        return Point3(0.5f * (x.min + x.max),
+                      0.5f * (y.min + y.max),
+                      0.5f * (z.min + z.max));
+    }
+
+private:
+    // Ningún eje puede ser más delgado que `delta` (evita slabs degenerados).
+    void pad_to_minimums() {
+        float delta = 1e-4f;
+        if (x.size() < delta) x = x.expand(delta);
+        if (y.size() < delta) y = y.expand(delta);
+        if (z.size() < delta) z = z.expand(delta);
+    }
+};
 
 // ---------------------------------------------------------
 // SRGB Conversion

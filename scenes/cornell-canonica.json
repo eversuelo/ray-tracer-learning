@@ -10,7 +10,7 @@
   },
   "render": {
     "resolution": [600, 600],
-    "spp": 500,
+    "spp": 512,
     "integrator": { "type": "path", "max_depth": 50 }
   },
   "objects": [

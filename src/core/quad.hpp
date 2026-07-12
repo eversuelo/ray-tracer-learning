@@ -49,6 +49,14 @@ public:
         return true;
     }
 
+    math::Aabb bounds() const override {
+        // Envolvente de las cuatro esquinas (dos diagonales). El quad es plano,
+        // así que un eje queda degenerado: Aabb lo engorda con pad (RTNW).
+        math::Aabb diag1(Q, Q + u + v);
+        math::Aabb diag2(Q + u, Q + v);
+        return math::Aabb(diag1, diag2);
+    }
+
 private:
     math::Point3 Q;
     math::Vec3 u, v;
@@ -65,8 +73,9 @@ private:
     }
 
 public:
-    ShapeSample sample(const math::Point3& ref) const override {
-        auto p = Q + (math::random_float() * u) + (math::random_float() * v);
+    ShapeSample sample(const math::Point3& ref, math::Rng& rng) const override {
+        (void)ref;
+        auto p = Q + (math::random_float(rng) * u) + (math::random_float(rng) * v);
         return ShapeSample{p, normal, 1.0f / area};
     }
 
