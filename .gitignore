@@ -1,4 +1,5 @@
 build/
-*.ppm
+renders/
+out.ppm
 out.png
 compile_commands.json
