@@ -1,0 +1,146 @@
+{
+  "version": "1.0",
+  "background": [
+    0.04,
+    0.04,
+    0.05
+  ],
+  "camera": {
+    "position": [
+      0.0,
+      1.5,
+      3.4
+    ],
+    "look_at": [
+      0.0,
+      0.58,
+      0.0
+    ],
+    "fov_y": 40.0,
+    "defocus_angle": 0.0,
+    "focus_dist": 3.4
+  },
+  "render": {
+    "resolution": [
+      1280,
+      720
+    ],
+    "spp": 256,
+    "seed": 7,
+    "integrator": {
+      "max_depth": 50
+    }
+  },
+  "objects": [
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/cyclorama.obj",
+        "translate": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1.6,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "lambertian",
+        "albedo": [
+          0.72,
+          0.72,
+          0.74
+        ]
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/qilin-oriented.obj",
+        "translate": [
+          0,
+          0.504,
+          0
+        ],
+        "scale": 0.000265,
+        "rotate_y": 270.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/qilin-tex.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "quad",
+        "Q": [
+          -1.6,
+          4.2,
+          0.9
+        ],
+        "u": [
+          3.2,
+          0.0,
+          0.0
+        ],
+        "v": [
+          0.0,
+          0.0,
+          2.2
+        ]
+      },
+      "material": {
+        "type": "diffuse_light",
+        "emit": [
+          10.0,
+          9.5,
+          8.5
+        ]
+      }
+    },
+    {
+      "shape": {
+        "type": "quad",
+        "Q": [
+          3.8,
+          0.3,
+          -1.4
+        ],
+        "u": [
+          0.0,
+          0.0,
+          2.8
+        ],
+        "v": [
+          0.0,
+          1.8,
+          0.0
+        ]
+      },
+      "material": {
+        "type": "diffuse_light",
+        "emit": [
+          1.8,
+          2.0,
+          2.6
+        ]
+      }
+    }
+  ],
+  "view": {
+    "orbit_center": [
+      0.0,
+      0.65,
+      0.0
+    ],
+    "radius": 3.4,
+    "radius_min": 1.8,
+    "radius_max": 6.0,
+    "yaw_deg": 0.0,
+    "yaw_min": -90.0,
+    "yaw_max": 90.0,
+    "pitch_deg": 15.0,
+    "pitch_min": 2.0,
+    "pitch_max": 70.0
+  }
+}

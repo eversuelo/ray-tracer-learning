@@ -1,6 +1,7 @@
 #include "backends/cpu/cpu_renderer.hpp"
 #include "core/bvh.hpp"
 #include "core/integrator.hpp"
+#include "core/factory.hpp"
 #include "math/math.hpp"
 
 #include <thread>
@@ -23,15 +24,23 @@ void CpuRenderer::render(const core::Scene& scene, const RenderSettings& setting
     // se entera de su existencia (invariante 3).
     core::Bvh world_bvh(scene.world.objects);
 
+    // Integrador vía factory (SPEC-R00, invariante 2). El CLI valida el nombre
+    // antes de llegar aquí; un nombre no registrado cae al default path-mis.
+    core::register_builtin_types();
+    auto integrator = core::IntegratorFactory::instance().create(
+        settings.integrator, settings.integrator_params);
+    if (!integrator) integrator = std::make_shared<core::PathIntegrator>();
+
     render_tiles(scene.camera, world_bvh, scene.lights, film,
                  settings.spp, settings.max_depth, settings.seed,
-                 settings.num_threads, std::move(progress));
+                 settings.num_threads, std::move(progress), integrator.get());
 }
 
 void CpuRenderer::render_tiles(core::Camera cam, const core::Hittable& world,
                                const core::Hittable& lights, core::Film& film,
                                int spp, int max_depth, uint64_t seed,
-                               int num_threads, ProgressFn progress) const {
+                               int num_threads, ProgressFn progress,
+                               const core::Integrator* integrator) const {
     cam.prepare(); // precomputa la base; tras esto get_ray() es const/thread-safe
 
     const int width = film.width();
@@ -54,7 +63,9 @@ void CpuRenderer::render_tiles(core::Camera cam, const core::Hittable& world,
     std::atomic<int> next_tile{0};
     std::atomic<int> done_tiles{0};
 
-    const core::PathIntegrator integrator; // sin estado mutable: compartible entre hilos
+    // Sin estado mutable: compartible entre hilos. nullptr ⇒ default histórico.
+    const core::PathIntegrator default_integrator;
+    const core::Integrator& integ = integrator ? *integrator : default_integrator;
 
     auto worker = [&]() {
         for (;;) {
@@ -80,7 +91,7 @@ void CpuRenderer::render_tiles(core::Camera cam, const core::Hittable& world,
                     math::Spectrum pixel_color(0, 0, 0);
                     for (int s = 0; s < spp; ++s) {
                         math::Ray r = cam.get_ray(i, j, rng);
-                        pixel_color += integrator.Li(r, max_depth, world, lights, background, rng);
+                        pixel_color += integ.Li(r, max_depth, world, lights, background, rng);
                     }
                     film.add_sample(i, j, pixel_color / static_cast<float>(spp));
                 }

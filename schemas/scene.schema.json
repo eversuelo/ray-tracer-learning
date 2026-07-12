@@ -64,7 +64,9 @@
             "$comment": "Materiales en MaterialFactory: lambertian/principled (albedo|base_color), metal (albedo, fuzz), dielectric (ior), diffuse_light/emissive (emit|radiance). Default lambertian gris si se omite el bloque.",
             "type": "object",
             "properties": {
-              "type": { "type": "string", "enum": ["lambertian", "principled", "metal", "dielectric", "diffuse_light", "emissive"] },
+              "type": { "type": "string", "enum": ["lambertian", "principled", "metal", "dielectric", "diffuse_light", "emissive", "textured"] },
+              "texture": { "$comment": "textured: ruta a imagen PPM P6 (convertir con ffmpeg/PIL). Lambertian con albedo muestreado en las UV de la malla.", "type": "string" },
+              "tint": { "$comment": "textured: multiplicador lineal opcional del albedo.", "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
               "base_color": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
               "albedo": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
               "roughness": { "type": "number" },

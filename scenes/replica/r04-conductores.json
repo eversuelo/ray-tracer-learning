@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "_comentario": "Réplica P4 (SPEC-R04): cornell-esferas con las dos esferas r=16.5 como conductor_complex α=0.3 (izq oro, der conductor 2 del curso) y luz PUNTUAL delta en (0,24.3,0) con intensidad (2000,2000,2000). Sin esfera emisora.",
+  "camera": {
+    "type": "pinhole",
+    "position": [0, 11.2, 214],
+    "look_at": [0, 6.9388, 114],
+    "fov_y": 28.5842,
+    "defocus_angle": 0,
+    "focus_dist": 10
+  },
+  "render": {
+    "resolution": [1024, 768],
+    "spp": 512,
+    "integrator": { "type": "path-mis", "max_depth": 10 }
+  },
+  "objects": [
+    { "_c": "pared izquierda x=-49, normal +x",
+      "shape": { "type": "quad", "Q": [-49, -60, 240], "u": [0, 0, -340], "v": [0, 120, 0] },
+      "material": { "type": "lambertian", "albedo": [0.75, 0.25, 0.25] } },
+    { "_c": "pared derecha x=+49, normal -x",
+      "shape": { "type": "quad", "Q": [49, -60, -100], "u": [0, 0, 340], "v": [0, 120, 0] },
+      "material": { "type": "lambertian", "albedo": [0.25, 0.25, 0.75] } },
+    { "_c": "fondo z=-81.6, normal +z",
+      "shape": { "type": "quad", "Q": [-60, -60, -81.6], "u": [120, 0, 0], "v": [0, 120, 0] },
+      "material": { "type": "lambertian", "albedo": [0.25, 0.75, 0.25] } },
+    { "_c": "suelo y=-40.8, normal +y",
+      "shape": { "type": "quad", "Q": [-60, -40.8, 240], "u": [120, 0, 0], "v": [0, 0, -340] },
+      "material": { "type": "lambertian", "albedo": [0.25, 0.75, 0.75] } },
+    { "_c": "techo y=+40.8, normal -y",
+      "shape": { "type": "quad", "Q": [-60, 40.8, -100], "u": [120, 0, 0], "v": [0, 0, 340] },
+      "material": { "type": "lambertian", "albedo": [0.75, 0.75, 0.25] } },
+
+    { "_c": "esfera izquierda: ORO (Beckmann α=0.3, Fresnel η/κ)",
+      "shape": { "type": "sphere", "center": [-23, -24.3, -34.6], "radius": 16.5 },
+      "material": { "type": "conductor_complex",
+                    "eta": [1.66058, 0.88143, 0.521467],
+                    "kappa": [9.2282, 6.27077, 4.83803],
+                    "alpha": 0.3 } },
+    { "_c": "esfera derecha: conductor 2 del curso",
+      "shape": { "type": "sphere", "center": [23, -24.3, -3.6], "radius": 16.5 },
+      "material": { "type": "conductor_complex",
+                    "eta": [0.143245, 0.377423, 1.43919],
+                    "kappa": [3.98479, 2.3847, 1.60434],
+                    "alpha": 0.3 } },
+    { "_c": "luz puntual delta (I en W/sr)",
+      "shape": { "type": "point_light", "center": [0, 24.3, 0] },
+      "material": { "type": "diffuse_light", "emit": [2000, 2000, 2000] } }
+  ]
+}

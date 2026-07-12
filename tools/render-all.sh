@@ -10,8 +10,9 @@ RAYO="${1:-build/rayo}"
 if [ ! -x "$RAYO" ]; then
     echo "Compilando $RAYO con g++..."
     mkdir -p build
-    g++ -std=c++20 -O3 -DNDEBUG -Isrc -o "$RAYO" \
-        src/cli/main.cpp src/scene_io/parser.cpp src/core/film.cpp
+    g++ -std=c++20 -O3 -DNDEBUG -Isrc -pthread -o "$RAYO" \
+        src/cli/main.cpp src/scene_io/parser.cpp src/scene_io/obj_loader.cpp \
+        src/core/film.cpp src/io/image_writer.cpp src/backends/cpu/cpu_renderer.cpp
 fi
 
 mkdir -p renders

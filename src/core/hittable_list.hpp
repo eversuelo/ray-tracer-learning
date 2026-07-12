@@ -42,7 +42,17 @@ public:
     ShapeSample sample(const math::Point3& ref, math::Rng& rng) const override {
         if (objects.empty()) return ShapeSample{};
         auto int_random = static_cast<size_t>(math::random_float(rng, 0.0f, 0.999999f) * objects.size());
-        return objects[int_random]->sample(ref, rng);
+        auto s = objects[int_random]->sample(ref, rng);
+        s.select_pdf /= static_cast<float>(objects.size()); // prob. de elegir ESTA luz
+        return s;
+    }
+
+    ShapeSample sample_area(const math::Point3& ref, math::Rng& rng) const override {
+        if (objects.empty()) return ShapeSample{};
+        auto int_random = static_cast<size_t>(math::random_float(rng, 0.0f, 0.999999f) * objects.size());
+        auto s = objects[int_random]->sample_area(ref, rng);
+        s.select_pdf /= static_cast<float>(objects.size());
+        return s;
     }
 
     float pdf(const math::Point3& ref, const math::Vec3& wi) const override {

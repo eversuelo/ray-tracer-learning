@@ -99,6 +99,22 @@ rayo/
 
 > Actualizar esta sección conforme avance el proyecto.
 
+- **Réplica "objective" (SPEC-R00..R05, ADR-0020)**: integradores seleccionables vía
+  `IntegratorFactory` (`--integrator` / JSON `render.integrator.type`; precedencia
+  flag > JSON > default `path-mis`; alias `path`). Registrados: `path-mis`,
+  `direct-hemisphere|sphere|cosine` (1 rebote, didácticos), `direct-area`
+  (`Hittable::sample_area`, pdf_ω = d²/(A·cosθ_luz), solo Sphere), `aov-distance`
+  (tmin/tmax en JSON; salida con gamma sRGB del pipeline normal), `aov-normal`.
+  Luz puntual delta `point_light` (`core/point_light.hpp`): NEE sin MIS,
+  f·cosθ·I/d²; `ShapeSample` con `is_delta`/`intensity`/`select_pdf`. `ParamSet`
+  extraído a `core/paramset.hpp`. Corpus byte-idéntico verificado tras el refactor
+  (cornell-canonica --spp 8 --threads 1 ⇒ md5 dc7ae85d8e4dd0bdd6d653572f564170).
+  Escenas réplica en `scenes/replica/`; renders en `renders/replica/`. Material
+  `conductor_complex` (ADR-0021, `core/conductor_complex.hpp`): microfacetas
+  Beckmann + Smith G1 racional + Fresnel conductor exacto η/κ por canal RGB,
+  muestreo de importancia de D (params `eta`/`kappa`/`alpha`; defaults oro del
+  curso, α=0.3) — distinto de SPEC-M02 (GGX/VNDF, pendiente). Tests en
+  `tests/unit/test_direct_integrators.cpp` y `tests/unit/test_conductor.cpp`.
 - **Fase actual: F4 (mallas) — mallas trianguladas + loader OBJ (ADR-0019, SPEC-M01).**
   `core/triangle.hpp` (`TriangleMesh` con buffers compartidos + `Triangle` Möller–Trumbore,
   normal de shading baricéntrica); loader OBJ propio en `scene_io/obj_loader.{hpp,cpp}` (v/vn/f,
@@ -125,7 +141,24 @@ rayo/
   (default 7) > JSON `render.seed` > default. Factories del parser (`core/factory.hpp`, sin
   `if/else`). Escritura de imágenes en `src/io/` (stb fuera de core). Esferas emisivas muestreables
   en NEE (`Sphere::sample/pdf`); radio negativo permitido.
-- Salida por defecto: **PPM** (`.png` opcional vía `-o`). Temas de repaso: `docs/05-temas-de-estudio.md`.
+- **Ad-hoc (2026-07-12)**: conversor `tools/gltf2obj.py` (glTF 2.0/GLB → OBJ, Python puro; los GLB
+  con Draco requieren descomprimir antes con `npx @gltf-transform/cli copy in.glb out.glb`);
+  escena `scenes/carrito-studio.json` (malla externa 141k tris sobre ciclorama, 2 luces quad) →
+  `renders/carrito-studio.png`. `scenes/assets/external/` está en .gitignore (assets derivados).
+  CLI: `rayo scenes` (lista escenas), `-o` default `renders/<escena>.png`, progreso %/ETA en stderr.
+- **Texturas de imagen (ad-hoc 2026-07-12)**: `core/texture.hpp` (`Texture`/`SolidColor`/
+  `ImageTexture` RGB8 sRGB→lineal con LUT, bilineal, wrap repeat, flip v OBJ); `Material::eval`
+  ahora recibe `HitRecord` (materiales texturizados evalúan en `rec.uv`; corpus verificado
+  byte-idéntico tras el cambio); `TriangleMesh.uvs` + interpolación baricéntrica en `Triangle`;
+  loader OBJ parsea `vt`/`v/vt/vn` y separa vértices por par (posición, uv) en los seams del
+  atlas conservando el suavizado por posición; material
+  `"textured"` (`texture` = ruta PPM P6, `tint` opcional) registrado desde scene_io con lector
+  PPM propio (sin stb_image; convertir texturas con ffmpeg/PIL). Escenas: `carrito-church.json`
+  (escaneo fotogramétrico 2.47M tris con textura 8192², carro sobre el terreno),
+  `qilin-studio.json`, `carrito-showroom.json` (split geométrico vidrio/ruedas/carrocería vía
+  `tools/obj-split-components.py` y clasificador de canopy; `tools/gltf-bake-split.py` para
+  clusters de color por textura).
+- Salida por defecto: `renders/<escena>.png` si no se pasa `-o` (PPM si `-o` termina en `.ppm`). Temas de repaso: `docs/05-temas-de-estudio.md`.
 - Deuda conocida: `Metal fuzz>0` tratado como delta (pdf 0 heredada); el binario no valida contra
   `schemas/scene.schema.json` (schema = documentación fiel, sincronizado en ADR-0017); BVH sin SAH
   ni `intersect_p` dedicado para shadow rays (ADR-0018).

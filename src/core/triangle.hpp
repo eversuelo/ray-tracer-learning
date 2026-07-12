@@ -20,6 +20,7 @@ namespace core {
 struct TriangleMesh {
     std::vector<math::Point3> positions;
     std::vector<math::Normal3> normals; // por vértice (paralelo a positions) o vacío
+    std::vector<math::Vec2> uvs;        // por vértice (paralelo a positions) o vacío
     std::vector<int> indices;           // 3 por triángulo
     std::shared_ptr<Material> mat;
 
@@ -66,7 +67,18 @@ public:
         rec.t = t;
         rec.p = r.at(t);
         rec.mat = m.mat;
-        rec.uv = math::Vec2(u, v);
+        // uv: coordenadas de textura interpoladas si la malla las trae;
+        // si no, las baricéntricas crudas (útiles para depurar).
+        if (!m.uvs.empty()) {
+            const math::Vec2& t0 = m.uvs[m.indices[base_ + 0]];
+            const math::Vec2& t1 = m.uvs[m.indices[base_ + 1]];
+            const math::Vec2& t2 = m.uvs[m.indices[base_ + 2]];
+            const float w0 = 1.0f - u - v;
+            rec.uv = math::Vec2(w0 * t0.x() + u * t1.x() + v * t2.x(),
+                                w0 * t0.y() + u * t1.y() + v * t2.y());
+        } else {
+            rec.uv = math::Vec2(u, v);
+        }
 
         // La normal geométrica decide front_face (y con él la orientación).
         const math::Normal3 ng = math::unit_vector(math::cross(e1, e2));

@@ -70,8 +70,17 @@ bool Parser::load_json(const std::string& filename, core::Scene& out_scene) {
                 if (jrender.contains("spp")) {
                     out_scene.camera.samples_per_pixel = jrender["spp"];
                 }
-                if (jrender.contains("integrator") && jrender["integrator"].contains("max_depth")) {
-                    out_scene.camera.max_depth = jrender["integrator"]["max_depth"];
+                if (jrender.contains("integrator")) {
+                    const auto& jint = jrender["integrator"];
+                    if (jint.contains("max_depth")) {
+                        out_scene.camera.max_depth = jint["max_depth"];
+                    }
+                    // Integrador seleccionable (SPEC-R00): tipo + params extra
+                    // (tmin/tmax de aov-distance, etc.) van al ParamSet genérico.
+                    if (jint.contains("type")) {
+                        out_scene.integrator_type = jint["type"].get<std::string>();
+                    }
+                    out_scene.integrator_params = params_from_json(jint);
                 }
                 // Semilla opcional en el JSON (precedencia: flag CLI > JSON > default).
                 if (jrender.contains("seed")) {

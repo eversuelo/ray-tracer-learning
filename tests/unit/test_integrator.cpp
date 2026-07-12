@@ -54,13 +54,18 @@ TEST_CASE("Lambertian: reciprocidad y f·cos/pdf == albedo", "[bsdf]") {
     math::Normal3 n(0, 1, 0);
     math::Rng rng(99);
 
+    // eval() ahora toma el HitRecord (para materiales texturizados); para un
+    // material sólido basta la normal.
+    core::HitRecord rec;
+    rec.normal = n;
+
     for (int i = 0; i < 1000; ++i) {
         math::Vec3 wi = math::random_on_hemisphere(n, rng);
         math::Vec3 wo = math::random_on_hemisphere(n, rng);
 
         // Reciprocidad de Helmholtz: f(wi,wo) == f(wo,wi)
-        auto f_ab = mat.eval(wi, wo, n);
-        auto f_ba = mat.eval(wo, wi, n);
+        auto f_ab = mat.eval(wi, wo, rec);
+        auto f_ba = mat.eval(wo, wi, rec);
         REQUIRE(f_ab.x() == Approx(f_ba.x()).margin(1e-6f));
 
         // Con muestreo coseno, el peso del camino f·cosθ/pdf debe ser

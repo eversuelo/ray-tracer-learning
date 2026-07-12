@@ -96,6 +96,29 @@ public:
         return ShapeSample{p, n, pdf};
     }
 
+    // Muestreo por ÁREA (réplica P3, SPEC-R00): punto uniforme sobre la esfera,
+    // pdf_area = 1/(4πr²), convertida a ángulo sólido con el Jacobiano
+    // d²/cosθ_luz ⇒ pdf_ω = d²/(A·cosθ_luz). Si el punto cae en la cara trasera
+    // (cosθ_luz ≤ 0) devuelve pdf 0: la muestra se desperdicia (a propósito —
+    // es el estimador didáctico naive, con el doble de varianza que el cono).
+    ShapeSample sample_area(const math::Point3& ref, math::Rng& rng) const override {
+        float r_abs = std::fabs(radius);
+        math::Point3 p = center + r_abs * math::random_unit_vector(rng);
+        math::Normal3 n = math::unit_vector(p - center);
+
+        math::Vec3 to_p = p - ref;
+        float dist2 = to_p.length_squared();
+        if (dist2 < 1e-12f) return ShapeSample{};
+        math::Vec3 wi = to_p / std::sqrt(dist2);
+
+        float cos_light = math::dot(n, -wi);
+        if (cos_light <= 0) return ShapeSample{}; // cara trasera: pdf 0
+
+        float area = 4.0f * math::Pi * r_abs * r_abs;
+        float pdf_omega = dist2 / (area * cos_light);
+        return ShapeSample{p, n, pdf_omega};
+    }
+
     float pdf(const math::Point3& ref, const math::Vec3& wi) const override {
         HitRecord rec;
         if (!hit(math::Ray(ref, wi), math::Interval(0.001f, math::Infinity), rec))

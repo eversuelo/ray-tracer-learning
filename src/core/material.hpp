@@ -2,6 +2,8 @@
 
 #include "math/math.hpp"
 #include "core/hittable.hpp"
+#include "core/texture.hpp"
+#include <memory>
 
 namespace rt {
 namespace core {
@@ -26,7 +28,10 @@ public:
         return 0.0f;
     }
 
-    virtual math::Spectrum eval(const math::Vec3& wi, const math::Vec3& wo, const math::Normal3& n) const {
+    // Recibe el HitRecord completo (y no solo la normal) para que los
+    // materiales texturizados evalúen su albedo en rec.uv.
+    virtual math::Spectrum eval(const math::Vec3& wi, const math::Vec3& wo, const HitRecord& rec) const {
+        (void)wi; (void)wo; (void)rec;
         return math::Spectrum(0,0,0);
     }
 
@@ -57,7 +62,8 @@ private:
 
 class Lambertian : public Material {
 public:
-    Lambertian(const math::Spectrum& a) : albedo(a) {}
+    Lambertian(const math::Spectrum& a) : albedo(std::make_shared<SolidColor>(a)) {}
+    explicit Lambertian(std::shared_ptr<Texture> tex) : albedo(std::move(tex)) {}
 
     bool scatter(const math::Ray& r_in, const HitRecord& rec, math::Spectrum& attenuation, math::Ray& scattered, math::Rng& rng) const override {
         (void)r_in;
@@ -68,7 +74,7 @@ public:
             scatter_direction = rec.normal;
 
         scattered = math::Ray(rec.p, scatter_direction);
-        attenuation = albedo;
+        attenuation = albedo->value(rec.uv);
         return true;
     }
 
@@ -77,13 +83,13 @@ public:
         return cosine < 0 ? 0 : cosine / math::Pi;
     }
 
-    math::Spectrum eval(const math::Vec3& wi, const math::Vec3& wo, const math::Normal3& n) const override {
-        auto cosine = math::dot(n, wi);
-        return cosine < 0 ? math::Spectrum(0,0,0) : albedo / math::Pi;
+    math::Spectrum eval(const math::Vec3& wi, const math::Vec3& wo, const HitRecord& rec) const override {
+        auto cosine = math::dot(rec.normal, wi);
+        return cosine < 0 ? math::Spectrum(0,0,0) : albedo->value(rec.uv) / math::Pi;
     }
 
 private:
-    math::Spectrum albedo;
+    std::shared_ptr<Texture> albedo;
 };
 
 class Metal : public Material {

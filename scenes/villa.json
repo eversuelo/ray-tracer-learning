@@ -1,0 +1,1171 @@
+{
+  "version": "1.0",
+  "background": [
+    0.55,
+    0.68,
+    0.9
+  ],
+  "camera": {
+    "position": [
+      16.0,
+      10.0,
+      26.0
+    ],
+    "look_at": [
+      0.0,
+      4.5,
+      -2.0
+    ],
+    "fov_y": 40.0,
+    "defocus_angle": 0.0,
+    "focus_dist": 30.0
+  },
+  "render": {
+    "resolution": [
+      1280,
+      720
+    ],
+    "spp": 200,
+    "seed": 7,
+    "integrator": {
+      "max_depth": 16
+    }
+  },
+  "objects": [
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m15.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex15.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m02.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex02.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m09.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex09.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m20.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "metal",
+        "albedo": [
+          0.9,
+          0.7,
+          0.3
+        ],
+        "fuzz": 0.15
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m28.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex28.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m50.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex50.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m29.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex29.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m06.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "metal",
+        "albedo": [
+          0.0941,
+          0.098,
+          0.098
+        ],
+        "fuzz": 0.0
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m03.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "lambertian",
+        "albedo": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m13.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex13.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m07.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "metal",
+        "albedo": [
+          0.9,
+          0.9,
+          0.92
+        ],
+        "fuzz": 0.05
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m58.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex58.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m26.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex26.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m59.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex59.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m57.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex57.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m49.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex49.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m19.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "metal",
+        "albedo": [
+          0.0548,
+          0.0548,
+          0.0548
+        ],
+        "fuzz": 0.194
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m40.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex40.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m08.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex08.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m43.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex43.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m30.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex30.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m25.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex25.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m36.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex36.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m54.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex54.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m01.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex01.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m55.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "lambertian",
+        "albedo": [
+          0.2078,
+          0.2392,
+          0.0549
+        ]
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m05.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "dielectric",
+        "ior": 1.5
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m04.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "dielectric",
+        "ior": 1.5
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m44.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex44.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m35.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex35.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m51.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "dielectric",
+        "ior": 1.5
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m38.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex38.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m24.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex24.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m22.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex22.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m53.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex53.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m61.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex61.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m52.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "dielectric",
+        "ior": 1.33
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m27.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex27.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m12.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex12.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m48.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex48.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m62.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex62.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m16.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex16.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m56.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex56.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m23.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "lambertian",
+        "albedo": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m21.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "lambertian",
+        "albedo": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m46.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "lambertian",
+        "albedo": [
+          0.0147,
+          0.0147,
+          0.0147
+        ]
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m60.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex60.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m37.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "lambertian",
+        "albedo": [
+          0.0956,
+          0.0956,
+          0.0956
+        ]
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m11.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex11.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m34.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex34.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m33.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex33.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m32.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex32.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m31.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex31.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m00.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "lambertian",
+        "albedo": [
+          0.419,
+          0.419,
+          0.419
+        ]
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m10.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "lambertian",
+        "albedo": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m39.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "lambertian",
+        "albedo": [
+          0.0029,
+          0.0029,
+          0.0029
+        ]
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m47.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex47.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m14.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "textured",
+        "texture": "scenes/assets/external/villa/villa-tex14.ppm"
+      }
+    },
+    {
+      "shape": {
+        "type": "mesh",
+        "path": "scenes/assets/external/villa/villa-m45.obj",
+        "translate": [
+          2.1942,
+          -2.4433,
+          8.0377
+        ],
+        "scale": 0.169502,
+        "rotate_y": 0.0
+      },
+      "material": {
+        "type": "lambertian",
+        "albedo": [
+          0.3786,
+          0.0002,
+          0.8
+        ]
+      }
+    },
+    {
+      "shape": {
+        "type": "quad",
+        "Q": [
+          -102.0825206539577,
+          0.0,
+          102.0825206539577
+        ],
+        "u": [
+          204.1650413079154,
+          0,
+          0
+        ],
+        "v": [
+          0,
+          0,
+          -204.1650413079154
+        ]
+      },
+      "material": {
+        "type": "lambertian",
+        "albedo": [
+          0.4,
+          0.42,
+          0.38
+        ]
+      }
+    },
+    {
+      "shape": {
+        "type": "quad",
+        "Q": [
+          -51.04126032697885,
+          77.44126032697885,
+          51.04126032697885
+        ],
+        "u": [
+          81.66601652316616,
+          0,
+          0
+        ],
+        "v": [
+          0,
+          0,
+          -81.66601652316616
+        ]
+      },
+      "material": {
+        "type": "diffuse_light",
+        "emit": [
+          16.0,
+          14.5,
+          12.0
+        ]
+      }
+    }
+  ],
+  "view": {
+    "orbit_center": [
+      0.0,
+      4.5,
+      -2.0
+    ],
+    "radius": 32.0,
+    "radius_min": 14.0,
+    "radius_max": 55.0,
+    "yaw_deg": 30.0,
+    "yaw_min": -170.0,
+    "yaw_max": 170.0,
+    "pitch_deg": 14.0,
+    "pitch_min": 3.0,
+    "pitch_max": 60.0
+  }
+}

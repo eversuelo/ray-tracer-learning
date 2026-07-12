@@ -1,4 +1,9 @@
 build/
-
-
 compile_commands.json
+
+# Assets externos pesados (regenerables o de stock; los .py de tools/ los reconstruyen)
+scenes/assets/external/
+obj/
+
+# La galeria de renders PNG SI se versiona (renders/*.png + render-log.csv)
+renders/*.ppm

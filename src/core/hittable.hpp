@@ -41,6 +41,17 @@ public:
     virtual float pdf(const math::Point3& ref, const math::Vec3& wi) const {
         return 0.0f;
     }
+
+    // Muestreo por ÁREA de la superficie (réplica P3, SPEC-R00): punto uniforme
+    // sobre la superficie con pdf devuelta YA convertida a ángulo sólido,
+    // pdf_ω = d²/(A·cosθ_luz). A diferencia de sample() (que muestrea el cono de
+    // ángulo sólido en Sphere), aquí la mitad trasera de una esfera produce
+    // cosθ_luz ≤ 0 ⇒ pdf 0 (muestra desperdiciada: la varianza extra es el punto
+    // didáctico del estimador `direct-area`). Default: no soportado (pdf 0).
+    virtual ShapeSample sample_area(const math::Point3& ref, math::Rng& rng) const {
+        (void)ref; (void)rng;
+        return ShapeSample{};
+    }
 };
 
 } // namespace core

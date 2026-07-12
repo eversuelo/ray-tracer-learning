@@ -27,6 +27,7 @@ Todo el diseño está documentado. Empieza por `CLAUDE.md` y navega desde este �
 | [`docs/03-instrucciones-proyecto.md`](docs/03-instrucciones-proyecto.md) | Manual operativo: roadmap de fases F0–F7 con sus milestones, cómo consultar, cuándo escribir un ADR, cómo se ve "terminado". |
 | [`docs/04-bibliografia.md`](docs/04-bibliografia.md) | Bibliografía consolidada (PBRT, *Ray Tracing in One Weekend*, Veach…), mapeada implementación → fuentes; marca lo gratuito. |
 | [`docs/05-temas-de-estudio.md`](docs/05-temas-de-estudio.md) | Ruta de repaso teórica del estado actual (F2/F3): qué dominar, dónde nos mordió en este repo (bugs reales) y referencias. |
+| [`docs/06-pbr-book-implementado.md`](docs/06-pbr-book-implementado.md) | Mapa teoría → código: qué secciones del PBR Book (4ª ed.) están implementadas, en qué archivo/ADR, y qué falta. |
 
 ### Decisiones de arquitectura (ADRs)
 
@@ -126,8 +127,10 @@ canónica — no dupliques ese detalle aquí.
 ## Escenas y renders
 
 - **Escenas de ejemplo**: [`scenes/`](scenes/) — JSON declarativos listos para `render`/`validate`
-  (`three-spheres`, `cornell`, `cornell-canonica`, `barrido-materiales`, `campo-esferas`, `esfera-hueca`,
-  `luminarias-mis`, `showcase`).
+  (lístalas con `rayo scenes`): las clásicas (`three-spheres`, `cornell`, `cornell-canonica`,
+  `barrido-materiales`, `campo-esferas`, `esfera-hueca`, `luminarias-mis`, `showcase`,
+  `toroide-vidrio`), las de mallas (`m01-shaderball-smoke`, `carrito-studio`, `carrito-showroom`,
+  `qilin-studio`, `villa`) y la réplica del curso en [`scenes/replica/`](scenes/replica/).
 - **Renders de referencia**: `renders/` — imágenes entregables (PNG) más `render-log.csv`. Son artefactos
   regenerables (se producen con [`tools/render-all.sh`](tools/render-all.sh)), no fuente; `build/`, `out.ppm`
   y `out.png` sí están en [`.gitignore`](.gitignore).
@@ -157,3 +160,56 @@ Muestras del backend CPU (fuente de verdad), generadas a partir de las escenas e
 
 ![Campo de esferas](renders/campo-esferas.png)
 `scenes/campo-esferas.json` → benchmark del intersector (~468 esferas).
+
+![Toroide de vidrio](renders/toroide-vidrio.png)
+`scenes/toroide-vidrio.json` → toro analítico (cuártica) con material dieléctrico.
+
+### Mallas trianguladas y assets externos (SPEC-M01 + texturas)
+
+![Shader ball](renders/m01-shaderball-smoke.png)
+`scenes/m01-shaderball-smoke.json` → shader ball procedural (~21k triángulos, `tools/gen-shaderball.py`)
+sobre ciclorama; normales suaves interpoladas, BVH anidado (ADR-0019).
+
+![Carrito clay](renders/carrito-studio.png)
+`scenes/carrito-studio.json` → malla externa glTF (141k triángulos, convertida con
+`tools/gltf2obj.py`; los GLB con Draco se descomprimen antes con gltf-transform) en render clay.
+
+![Showroom](renders/carrito-showroom.png)
+`scenes/carrito-showroom.json` → split geométrico de la malla en carrocería (metal), vidrios
+(dieléctrico) y rines; guardián qilin (escaneo de 677k triángulos) con su textura fotográfica.
+
+![Qilin studio](renders/qilin-studio.png)
+`scenes/qilin-studio.json` → escaneo fotogramétrico texturizado (material `textured`, lector PPM
+propio, UVs con separación de vértices en seams).
+
+![Villa costera](renders/villa.png)
+`scenes/villa.json` → escena glTF completa (948k triángulos, 63 materiales) convertida con
+`tools/gltf2scene.py`: un OBJ por material, texturas horneadas a PPM, vidrios/agua como dieléctrico.
+
+### Réplica objective (SPEC-R00–R05, ADR-0020/0021)
+
+Recreación de los renders de referencia del curso (Proyectos 1–5) con integradores seleccionables
+(`--integrator`). Detalle en `specs/replica/`.
+
+![AOV distancia](renders/replica/r01-distance.png)
+`scenes/replica/r01-distancia.json` + `--integrator aov-distance` → render de distancia (P1).
+
+![Estimadores directos](renders/replica/r02-direct-cosine-2048.png)
+`scenes/replica/cornell-esferas.json` → iluminación directa; el barrido completo
+(hemisferio/esfera/coseno × 32/512/2048 spp) cuantifica la convergencia (P2, en `renders/replica/`).
+
+![Conductores con luz puntual](renders/replica/r04-conductores.png)
+`scenes/replica/r04-conductores.json` → conductores Beckmann α=0.3 con Fresnel complejo η/κ y
+luz puntual delta (P4).
+
+![Path tracing con MIS](renders/replica/r05-match-objective-32spp.png)
+`scenes/replica/r05-path-mis.json` a 32 spp / 10 rebotes → recreación 1:1 del render de
+referencia del curso (RMS ≈ 5.2% contra el original; la diferencia restante es el tone mapping
+gamma 2.0 vs 2.2 y el ruido MC de ambas).
+
+### Interactivo (Vulkan)
+
+Las escenas `carrito-showroom`, `carrito-studio`, `qilin-studio`, `villa` y `m01-shaderball-smoke`
+traen un bloque `view` (órbita con límites de yaw/pitch/zoom) que consume el visor
+`rayo-vk view` del repo hermano [`../rayo-vk`](../rayo-vk) (ray queries + acumulación progresiva;
+requiere el toolchain Vulkan — ver su README).

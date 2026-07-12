@@ -7,6 +7,18 @@
 namespace rt {
 namespace core {
 
+// Integrator — interfaz mínima de un estimador de radiancia (SPEC-R00).
+// El backend deja de instanciar PathIntegrator a pelo: recibe el integrador
+// construido vía IntegratorFactory (invariante 2). Sin estado mutable:
+// compartible entre hilos.
+class Integrator {
+public:
+    virtual ~Integrator() = default;
+    virtual math::Spectrum Li(const math::Ray& r_in, int max_bounces,
+                              const Hittable& world, const Hittable& lights,
+                              const math::Spectrum& background, math::Rng& rng) const = 0;
+};
+
 // PathIntegrator — path tracer iterativo con NEE + MIS de dos muestras
 // (power heuristic), emisión unidireccional y Ruleta Rusa sobre el throughput
 // (ADR-0016). Se extrae de Camera (SPEC-B02) para que el backend CPU sea el
@@ -16,14 +28,14 @@ namespace core {
 // La lógica es idéntica byte-a-byte a la que vivía en Camera::ray_color: el
 // orden de consumo del RNG no cambia, por lo que el render es reproducible y
 // equivalente al pre-refactor con la misma semilla.
-class PathIntegrator {
+class PathIntegrator : public Integrator {
 public:
     // Estimador del integrando f(wo,wi)·|cosθi|·Li. `background` es la radiancia
     // de entorno (antes miembro de Camera). El coseno se aplica explícitamente
     // aquí; Material::eval() devuelve solo la BSDF f.
     math::Spectrum Li(const math::Ray& r_in, int max_bounces,
                       const Hittable& world, const Hittable& lights,
-                      const math::Spectrum& background, math::Rng& rng) const {
+                      const math::Spectrum& background, math::Rng& rng) const override {
         math::Spectrum radiance(0, 0, 0);
         math::Spectrum throughput(1, 1, 1);
         math::Ray r = r_in;
@@ -72,7 +84,7 @@ public:
 
                 // Rebote BSDF: throughput ← f · cosθ / pdf.
                 float cos_theta = math::dot(rec.normal, wi);
-                math::Spectrum f = rec.mat->eval(wi, wo, rec.normal);
+                math::Spectrum f = rec.mat->eval(wi, wo, rec);
                 throughput = throughput * f * cos_theta / pdf_bsdf;
                 specular_bounce = false;
                 prev_bsdf_pdf = pdf_bsdf;
@@ -118,6 +130,20 @@ private:
         if (cos_surface <= 0)
             return math::Spectrum(0, 0, 0); // la luz queda bajo el horizonte
 
+        // Luz DELTA (point_light, SPEC-R00): pdf conceptualmente infinita ⇒ sin
+        // MIS (el BSDF no puede golpear una luz de medida cero). Contribución
+        // determinista = f·cosθ·I/d², dividida solo por la prob. de selección
+        // de la luz (1/N). Este branch no altera el flujo ni el consumo de RNG
+        // de las luces de área (corpus byte-idéntico).
+        if (l_samp.is_delta) {
+            HitRecord shadow_rec;
+            if (world.hit(math::Ray(rec.p, wi), math::Interval(0.001f, math::Infinity), shadow_rec)
+                && shadow_rec.t < 0.999f * dist)
+                return math::Spectrum(0, 0, 0); // ocluida
+            math::Spectrum f = rec.mat->eval(wi, wo, rec);
+            return f * cos_surface * l_samp.intensity / (dist * dist * l_samp.select_pdf);
+        }
+
         // Densidad real de la técnica en ángulo sólido: incluye el Jacobiano
         // d²/(cos_l·A) y el 1/N de la selección de luz (HittableList::pdf).
         float p_light = lights.pdf(rec.p, wi);
@@ -135,7 +161,7 @@ private:
         if (Le.x() <= 0 && Le.y() <= 0 && Le.z() <= 0)
             return math::Spectrum(0, 0, 0);
 
-        math::Spectrum f = rec.mat->eval(wi, wo, rec.normal);
+        math::Spectrum f = rec.mat->eval(wi, wo, rec);
         float w_light = power_heuristic(p_light, rec.mat->pdf(wi, wo, rec.normal));
 
         return (f * cos_surface * Le * w_light) / p_light;

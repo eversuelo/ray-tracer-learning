@@ -1,59 +1,33 @@
 #pragma once
 #include "math/math.hpp"
+#include "core/paramset.hpp"
 #include "core/hittable.hpp"
 #include "core/material.hpp"
 #include "core/sphere.hpp"
 #include "core/quad.hpp"
 #include "core/torus.hpp"
+#include "core/point_light.hpp"
+#include "core/conductor_complex.hpp"
+#include "core/integrator.hpp"
+#include "core/direct_integrators.hpp"
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include <algorithm>
 #include <functional>
 #include <memory>
 
-// Factories de figuras y materiales (invariante 2 / ADR-0006, 0007). El parser
-// NUNCA ramifica por tipo concreto: registra parámetros ya parseados en un
-// ParamSet y delega la construcción a la factory. Añadir una figura o material
-// nuevo se reduce a un register_type() aquí; el parser genérico no se toca.
-//
-// core no depende de JSON (invariante 1): ParamSet es un contenedor agnóstico
-// que scene_io rellena desde nlohmann::json.
+// Factories de figuras, materiales e integradores (invariante 2 / ADR-0006,
+// 0007, 0020). El parser NUNCA ramifica por tipo concreto: registra parámetros
+// ya parseados en un ParamSet (core/paramset.hpp) y delega la construcción a la
+// factory. Añadir una figura, material o integrador nuevo se reduce a un
+// register_type() aquí; el parser genérico no se toca.
 namespace rt {
 namespace core {
 
-class ParamSet {
-public:
-    void set(const std::string& key, std::vector<float> values) { data_[key] = std::move(values); }
-    bool has(const std::string& key) const { return data_.count(key) > 0; }
-
-    // Parámetros de texto (p. ej. "path" de una malla — SPEC-M01).
-    void set_string(const std::string& key, std::string value) { strings_[key] = std::move(value); }
-    bool has_string(const std::string& key) const { return strings_.count(key) > 0; }
-
-    std::string string(const std::string& key, const std::string& def) const {
-        auto it = strings_.find(key);
-        return it == strings_.end() ? def : it->second;
-    }
-
-    float number(const std::string& key, float def) const {
-        auto it = data_.find(key);
-        if (it == data_.end() || it->second.empty()) return def;
-        return it->second[0];
-    }
-
-    math::Vec3 vec3(const std::string& key, const math::Vec3& def) const {
-        auto it = data_.find(key);
-        if (it == data_.end() || it->second.size() < 3) return def;
-        return math::Vec3(it->second[0], it->second[1], it->second[2]);
-    }
-
-private:
-    std::unordered_map<std::string, std::vector<float>> data_;
-    std::unordered_map<std::string, std::string> strings_;
-};
-
 using MaterialCreator = std::function<std::shared_ptr<Material>(const ParamSet&)>;
 using ShapeCreator = std::function<std::shared_ptr<Hittable>(const ParamSet&, std::shared_ptr<Material>)>;
+using IntegratorCreator = std::function<std::shared_ptr<Integrator>(const ParamSet&)>;
 
 class MaterialFactory {
 public:
@@ -85,6 +59,32 @@ public:
 
 private:
     std::unordered_map<std::string, ShapeCreator> creators_;
+};
+
+// Factory de integradores (SPEC-R00 / ADR-0020). El backend construye el
+// estimador por nombre ("path-mis" default) con los parámetros del bloque
+// JSON `render.integrator` ya volcados a un ParamSet.
+class IntegratorFactory {
+public:
+    static IntegratorFactory& instance() { static IntegratorFactory f; return f; }
+    void register_type(const std::string& name, IntegratorCreator c) { creators_[name] = std::move(c); }
+    bool has(const std::string& name) const { return creators_.count(name) > 0; }
+    std::shared_ptr<Integrator> create(const std::string& name, const ParamSet& p) const {
+        auto it = creators_.find(name);
+        if (it == creators_.end()) return nullptr;
+        return it->second(p);
+    }
+    // Nombres registrados (ordenados) — para mensajes de error del CLI.
+    std::vector<std::string> names() const {
+        std::vector<std::string> out;
+        out.reserve(creators_.size());
+        for (const auto& kv : creators_) out.push_back(kv.first);
+        std::sort(out.begin(), out.end());
+        return out;
+    }
+
+private:
+    std::unordered_map<std::string, IntegratorCreator> creators_;
 };
 
 // Registro de los tipos integrados. Idempotente: seguro llamarla varias veces.
@@ -121,6 +121,15 @@ inline void register_builtin_types() {
     mf.register_type("diffuse_light", light);
     mf.register_type("emissive", light);
 
+    // Conductor Beckmann + Fresnel complejo η/κ (SPEC-R04 / ADR-0021).
+    // Defaults: oro del curso, α=0.3.
+    mf.register_type("conductor_complex", [](const ParamSet& p) -> std::shared_ptr<Material> {
+        math::Spectrum eta = p.vec3("eta", math::Spectrum(1.66058f, 0.88143f, 0.521467f));
+        math::Spectrum kappa = p.vec3("kappa", math::Spectrum(9.2282f, 6.27077f, 4.83803f));
+        float alpha = p.number("alpha", 0.3f);
+        return std::make_shared<ConductorComplex>(eta, kappa, alpha);
+    });
+
     auto& sf = ShapeFactory::instance();
 
     sf.register_type("sphere", [](const ParamSet& p, std::shared_ptr<Material> m) -> std::shared_ptr<Hittable> {
@@ -142,6 +151,44 @@ inline void register_builtin_types() {
         float major = p.number("major_radius", 1.0f);
         float minor = p.number("minor_radius", 0.3f);
         return std::make_shared<Torus>(center, axis, major, minor, m);
+    });
+
+    // Luz puntual delta (SPEC-R00, mínima para R04): center + material emisivo
+    // (emit = intensidad radiante I en W/sr).
+    sf.register_type("point_light", [](const ParamSet& p, std::shared_ptr<Material> m) -> std::shared_ptr<Hittable> {
+        math::Point3 center = p.vec3("center", math::Point3(0, 0, 0));
+        return std::make_shared<PointLight>(center, m);
+    });
+
+    // ----- Integradores (SPEC-R00 / ADR-0020) -----
+    auto& itf = IntegratorFactory::instance();
+
+    auto path = [](const ParamSet&) -> std::shared_ptr<Integrator> {
+        return std::make_shared<PathIntegrator>();
+    };
+    itf.register_type("path-mis", path);
+    itf.register_type("path", path); // alias histórico (escenas pre-R00 usan "path")
+
+    itf.register_type("direct-hemisphere", [](const ParamSet&) -> std::shared_ptr<Integrator> {
+        return std::make_shared<DirectDirectionalIntegrator>(DirectDirectionalIntegrator::Strategy::Hemisphere);
+    });
+    itf.register_type("direct-sphere", [](const ParamSet&) -> std::shared_ptr<Integrator> {
+        return std::make_shared<DirectDirectionalIntegrator>(DirectDirectionalIntegrator::Strategy::Sphere);
+    });
+    itf.register_type("direct-cosine", [](const ParamSet&) -> std::shared_ptr<Integrator> {
+        return std::make_shared<DirectDirectionalIntegrator>(DirectDirectionalIntegrator::Strategy::Cosine);
+    });
+    itf.register_type("direct-area", [](const ParamSet&) -> std::shared_ptr<Integrator> {
+        return std::make_shared<DirectAreaIntegrator>();
+    });
+
+    // AOVs (P1): defaults de tmin/tmax = literales del curso.
+    itf.register_type("aov-distance", [](const ParamSet& p) -> std::shared_ptr<Integrator> {
+        return std::make_shared<AovDistanceIntegrator>(p.number("tmin", 144.676098f),
+                                                       p.number("tmax", 304.110891f));
+    });
+    itf.register_type("aov-normal", [](const ParamSet&) -> std::shared_ptr<Integrator> {
+        return std::make_shared<AovNormalIntegrator>();
     });
 }
 

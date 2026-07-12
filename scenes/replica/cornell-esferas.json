@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "_comentario": "Réplica de la Cornell smallpt del curso (SPEC-R00). DESVIACIÓN documentada: paredes/suelo/techo como quads en vez de esferas r=1e5 (el core es float y r=1e5 cancela catastróficamente; smallpt usa double). Cara frontal abierta (smallpt no la ve). Unidades del curso.",
+  "camera": {
+    "type": "pinhole",
+    "position": [0, 11.2, 214],
+    "look_at": [0, 6.9388, 114],
+    "fov_y": 28.5842,
+    "defocus_angle": 0,
+    "focus_dist": 10
+  },
+  "render": {
+    "resolution": [1024, 768],
+    "spp": 512,
+    "integrator": { "type": "path-mis", "max_depth": 10 }
+  },
+  "objects": [
+    { "_c": "pared izquierda x=-49, normal +x (hacia adentro)",
+      "shape": { "type": "quad", "Q": [-49, -60, 240], "u": [0, 0, -340], "v": [0, 120, 0] },
+      "material": { "type": "lambertian", "albedo": [0.75, 0.25, 0.25] } },
+    { "_c": "pared derecha x=+49, normal -x",
+      "shape": { "type": "quad", "Q": [49, -60, -100], "u": [0, 0, 340], "v": [0, 120, 0] },
+      "material": { "type": "lambertian", "albedo": [0.25, 0.25, 0.75] } },
+    { "_c": "fondo z=-81.6, normal +z",
+      "shape": { "type": "quad", "Q": [-60, -60, -81.6], "u": [120, 0, 0], "v": [0, 120, 0] },
+      "material": { "type": "lambertian", "albedo": [0.25, 0.75, 0.25] } },
+    { "_c": "suelo y=-40.8, normal +y",
+      "shape": { "type": "quad", "Q": [-60, -40.8, 240], "u": [120, 0, 0], "v": [0, 0, -340] },
+      "material": { "type": "lambertian", "albedo": [0.25, 0.75, 0.75] } },
+    { "_c": "techo y=+40.8, normal -y",
+      "shape": { "type": "quad", "Q": [-60, 40.8, -100], "u": [120, 0, 0], "v": [0, 0, 340] },
+      "material": { "type": "lambertian", "albedo": [0.75, 0.75, 0.25] } },
+
+    { "_c": "esfera izquierda",
+      "shape": { "type": "sphere", "center": [-23, -24.3, -34.6], "radius": 16.5 },
+      "material": { "type": "lambertian", "albedo": [0.2, 0.3, 0.4] } },
+    { "_c": "esfera derecha",
+      "shape": { "type": "sphere", "center": [23, -24.3, -3.6], "radius": 16.5 },
+      "material": { "type": "lambertian", "albedo": [0.4, 0.3, 0.2] } },
+    { "_c": "esfera emisora (luz de área)",
+      "shape": { "type": "sphere", "center": [0, 24.3, 0], "radius": 10.5 },
+      "material": { "type": "diffuse_light", "emit": [10, 10, 10] } }
+  ]
+}
