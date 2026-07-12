@@ -20,7 +20,8 @@ TEST_CASE("Factory: tipos integrados registrados; desconocido ⇒ nullptr", "[fa
     // Figuras integradas.
     REQUIRE(sf.has("sphere"));
     REQUIRE(sf.has("quad"));
-    REQUIRE_FALSE(sf.has("torus"));
+    REQUIRE(sf.has("torus"));       // registrada como figura implícita cuártica
+    REQUIRE_FALSE(sf.has("prism")); // tipo inexistente ⇒ no registrado
 }
 
 TEST_CASE("Factory: construcción desde ParamSet e is_emissive()", "[factory]") {
@@ -56,6 +57,15 @@ TEST_CASE("Factory: construcción desde ParamSet e is_emissive()", "[factory]") 
     auto quad = sf.create("quad", quad_params, lam);
     REQUIRE(quad != nullptr);
 
-    // Figura desconocida: nullptr.
-    REQUIRE(sf.create("torus", sph_params, lam) == nullptr);
+    // Torus desde ParamSet (center, axis, major_radius, minor_radius).
+    core::ParamSet torus_params;
+    torus_params.set("center", {0.0f, 0.0f, 0.0f});
+    torus_params.set("axis", {0.0f, 1.0f, 0.0f});
+    torus_params.set("major_radius", {1.0f});
+    torus_params.set("minor_radius", {0.3f});
+    auto torus = sf.create("torus", torus_params, lam);
+    REQUIRE(torus != nullptr);
+
+    // Figura desconocida: nullptr (el parser reporta el error, sin crash).
+    REQUIRE(sf.create("prism", sph_params, lam) == nullptr);
 }

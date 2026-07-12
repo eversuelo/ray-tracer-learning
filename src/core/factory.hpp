@@ -4,6 +4,7 @@
 #include "core/material.hpp"
 #include "core/sphere.hpp"
 #include "core/quad.hpp"
+#include "core/torus.hpp"
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -123,6 +124,14 @@ inline void register_builtin_types() {
         math::Vec3 U = p.vec3("u", math::Vec3(1, 0, 0));
         math::Vec3 V = p.vec3("v", math::Vec3(0, 1, 0));
         return std::make_shared<Quad>(Q, U, V, m);
+    });
+
+    sf.register_type("torus", [](const ParamSet& p, std::shared_ptr<Material> m) -> std::shared_ptr<Hittable> {
+        math::Point3 center = p.vec3("center", math::Point3(0, 0, 0));
+        math::Vec3 axis = p.vec3("axis", math::Vec3(0, 1, 0)); // +Y por defecto
+        float major = p.number("major_radius", 1.0f);
+        float minor = p.number("minor_radius", 0.3f);
+        return std::make_shared<Torus>(center, axis, major, minor, m);
     });
 }
 

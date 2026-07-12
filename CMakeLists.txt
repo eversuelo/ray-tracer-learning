@@ -66,6 +66,7 @@ add_executable(unit_tests
     tests/unit/test_reproducibility.cpp
     tests/unit/test_factory.cpp
     tests/unit/test_bvh.cpp
+    tests/unit/test_torus.cpp
 )
 target_link_libraries(unit_tests PRIVATE Catch2::Catch2WithMain core scene_io backends_cpu)
 
