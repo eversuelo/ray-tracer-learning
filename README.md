@@ -28,6 +28,7 @@ Todo el diseño está documentado. Empieza por `CLAUDE.md` y navega desde este �
 | [`docs/04-bibliografia.md`](docs/04-bibliografia.md) | Bibliografía consolidada (PBRT, *Ray Tracing in One Weekend*, Veach…), mapeada implementación → fuentes; marca lo gratuito. |
 | [`docs/05-temas-de-estudio.md`](docs/05-temas-de-estudio.md) | Ruta de repaso teórica del estado actual (F2/F3): qué dominar, dónde nos mordió en este repo (bugs reales) y referencias. |
 | [`docs/06-pbr-book-implementado.md`](docs/06-pbr-book-implementado.md) | Mapa teoría → código: qué secciones del PBR Book (4ª ed.) están implementadas, en qué archivo/ADR, y qué falta. |
+| [`docs/07-historia-evolucion.md`](docs/07-historia-evolucion.md) | Historia del proyecto: cómo comenzó y su evolución, reconstruida desde el ledger de ADRs y las memorias AITL de cada sesión. |
 
 ### Decisiones de arquitectura (ADRs)
 
