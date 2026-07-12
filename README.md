@@ -1,29 +1,159 @@
-# Rayo — Kit de diseño: Ray Tracer PBR (CPU + GPU/Vulkan)
+# Rayo — Ray Tracer PBR educativo (CPU + GPU/Vulkan)
 
-Paquete de diseño y documentación para construir un ray tracer basado en PBR con tres backends
-(offline CPU, offline GPU, tiempo real GPU/Vulkan) sobre un núcleo común, gobernado por una CLI
-que decide entre "foto" y "sesión interactiva".
+Ray tracer basado en **Physically Based Rendering** (referencia teórica: [pbr-book.org](https://www.pbr-book.org/)),
+escrito en **C++20** con arquitectura de puertos-y-adaptadores. Un núcleo de dominio agnóstico al backend
+alimenta tres backends sobre la misma escena: **CPU offline** (path tracer multihilo de referencia, la fuente
+de verdad), **GPU offline** (compute shaders, Vulkan 1.3) y **GPU en tiempo real** (ray queries + swapchain).
+Todo se gobierna desde una **CLI declarativa** (`rayo`) que carga escenas JSON y decide entre producir una
+imagen (`rayo render`) o abrir una sesión interactiva (`rayo view`).
 
-## Contenido
+> **El contexto persistente completo vive en [`CLAUDE.md`](CLAUDE.md)**: los invariantes de arquitectura 1–8
+> (que NO se rompen), el stack, las convenciones (metros/radianes/radiancia lineal, mano derecha +Y arriba,
+> cámara mira −Z) y el flujo de trabajo. Léelo antes de tocar código.
 
-| Archivo | Qué es | Corresponde a tu pedido |
-|---|---|---|
-| `CLAUDE.md` | Prompt/contexto persistente para Claude Code: diseño, invariantes, flujo de trabajo, primer encargo | Prompt inicial para claude.md |
-| `docs/adr/0000..0012` | 12 Architecture Decision Records + plantilla, con alternativas, pros/contras y decisión | ADRs básicas |
-| `docs/01-learning-path.md` | Ruta de aprendizaje en 8 módulos: temas desarrollados, bibliografía por capítulo, entregables y checkpoints | Learning path + tópicos + bibliografía por implementación |
-| `docs/02-arquitectura.md` | Arquitectura extensible: capas, módulos, interfaces clave, flujo de datos, puntos de extensión (figuras, materiales, backends) | Arquitectura + mallas/figuras |
-| `docs/03-instrucciones-proyecto.md` | Cómo trabajar el proyecto día a día, roadmap F0–F7, plantillas de consulta a Claude, proceso ADR, convenciones | Instrucciones para consultas |
-| `docs/04-bibliografia.md` | Bibliografía consolidada con enlaces, mapeada implementación → fuentes | Bibliografía adecuada |
+---
 
-## Cómo usar este kit
+## Documentación
 
-1. Crea el repo `rayo/` (o el nombre que prefieras) y copia `CLAUDE.md` a la raíz y `docs/` completo.
-2. Abre Claude Code en el repo y pide: *"Lee CLAUDE.md y ejecuta el primer encargo (F0)"*.
-3. Estudia en paralelo con `docs/01-learning-path.md`: cada fase del roadmap corresponde a un módulo.
-4. Ante cualquier decisión nueva de diseño: escribe un ADR con la plantilla `docs/adr/0000` antes de codificar.
+Todo el diseño está documentado. Empieza por `CLAUDE.md` y navega desde este índice según lo que necesites.
 
-## Diseño en una frase
+### Contexto y arquitectura
 
-Un dominio PBR puro (escena, figuras, BSDFs, integradores) sin dependencias de I/O ni GPU, con
-backends intercambiables que *compilan* la escena a su representación, una CLI declarativa encima,
-y una capa física opt-in (cámara real, exposición, motion blur, rig vehicular) que se activa por escena.
+| Documento | Qué contiene |
+|---|---|
+| [`CLAUDE.md`](CLAUDE.md) | Contexto persistente: qué es el proyecto, no-objetivos, stack, mapa del repo, **invariantes 1–8**, flujo de trabajo, Definition of Done, estado actual. |
+| [`docs/01-learning-path.md`](docs/01-learning-path.md) | Ruta de aprendizaje en módulos M0–M7 (mapean 1:1 con las fases F0–F7): temas, entregables y checkpoints para llegar de cero al ray tracer. |
+| [`docs/02-arquitectura.md`](docs/02-arquitectura.md) | Arquitectura extensible: vista de módulos, puertos `OfflineRenderer`/`InteractiveRenderer`, regla de dependencias `math ← core ← {scene_io, backends} ← cli`, puntos de extensión. |
+| [`docs/03-instrucciones-proyecto.md`](docs/03-instrucciones-proyecto.md) | Manual operativo: roadmap de fases F0–F7 con sus milestones, cómo consultar, cuándo escribir un ADR, cómo se ve "terminado". |
+| [`docs/04-bibliografia.md`](docs/04-bibliografia.md) | Bibliografía consolidada (PBRT, *Ray Tracing in One Weekend*, Veach…), mapeada implementación → fuentes; marca lo gratuito. |
+| [`docs/05-temas-de-estudio.md`](docs/05-temas-de-estudio.md) | Ruta de repaso teórica del estado actual (F2/F3): qué dominar, dónde nos mordió en este repo (bugs reales) y referencias. |
+
+### Decisiones de arquitectura (ADRs)
+
+Un **ADR** (Architecture Decision Record) documenta una decisión de diseño no trivial: contexto,
+alternativas evaluadas con pros/contras, la decisión tomada y sus consecuencias. Una decisión vigente
+solo se cambia con un ADR nuevo que la reemplace (el anterior queda *Superseded*).
+
+Viven en [`docs/adr/`](docs/adr/). Ledger actual: **`0000`–`0016`**, donde `0000-plantilla.md` es la
+plantilla y `0001`–`0016` son decisiones reales (lenguaje y estándar, arquitectura de backends, librería
+matemática, primitivas, materiales PBR, cámara y DoF, salida de imagen, CLI, parsing JSON, iluminación
+directa y area lights, NEE + MIS, ruleta rusa, integrador iterativo). El **siguiente número libre es
+`0017`** — verifícalo con `ls docs/adr/` antes de crear uno, por si otro agente lo tomó.
+
+### Specs de implementación
+
+[`specs/README.md`](specs/README.md) es la suite de especificaciones para agentes implementadores: 14 specs
+autocontenidas (`SPEC-E0x` de escenas, `SPEC-B0x` de backends, `SPEC-I0x` de interactivas) organizadas en
+**5 olas de ejecución** con sus dependencias explícitas (las specs de una misma ola son paralelizables).
+Ese README concentra las convenciones comunes, el contrato real del formato de escena y las reglas del
+agente implementador. Léelo completo antes de abrir cualquier spec.
+
+### Esquema de escena
+
+[`schemas/scene.schema.json`](schemas/scene.schema.json) es un JSON Schema del formato de escena, pero
+**está desactualizado y el binario no lo usa** (su sincronización es tarea de la spec B01). El **contrato
+efectivo** de qué entiende el parser es el propio código: [`src/scene_io/parser.cpp`](src/scene_io/parser.cpp)
+(la tabla "Contrato real del formato de escena" de `specs/README.md` lo resume).
+
+---
+
+## Cómo correr el proyecto
+
+Hay dos caminos según el toolchain disponible. **En esta máquina hoy aplica el camino A** (no hay
+cmake/ninja instalados); el camino B es el objetivo cuando exista el toolchain completo.
+
+### A. Build manual con g++ (esta máquina, sin cmake/ninja)
+
+Los headers `src/CLI/CLI.hpp` y `src/scene_io/json.hpp` están vendorados justamente para permitir este
+build de una sola línea — **no los borres**. Compilado y verificado limpio (sin salida = sin warnings):
+
+```bash
+g++ -std=c++20 -O3 -DNDEBUG -Isrc -o build/rayo \
+    src/cli/main.cpp src/scene_io/parser.cpp src/core/film.cpp
+```
+
+Con el binario en `build/rayo`, los comandos disponibles hoy (backend `cpu`):
+
+```bash
+# Info del sistema y backends compilados
+./build/rayo info --backends
+#   Backends disponibles:
+#   - cpu (offline)
+
+# Validar que una escena parsea correctamente (no renderiza)
+./build/rayo validate scenes/three-spheres.json
+#   Escena válida: scenes/three-spheres.json
+
+# Renderizar. La extensión de -o decide el formato: .png → PNG, cualquier otra → PPM.
+# Sin -o, escribe out.ppm (la salida por defecto es PPM).
+./build/rayo render scenes/three-spheres.json -o out.png
+#   Renderizando escena (400x225)...
+#   Guardado: out.png
+```
+
+**Importante (estado F3):** la resolución, el `spp` y el `max_depth` se leen **solo del JSON** de la escena.
+Los flags `--spp`, `--seed`, `--backend` y `--width` todavía no existen (llegan con la spec B01). Para iterar
+rápido, baja temporalmente `render.resolution`/`render.spp` en el JSON y restaura los valores finales antes
+de entregar.
+
+### B. Camino ideal con CMake (cuando exista el toolchain)
+
+Requiere CMake ≥ 3.26, Ninja y (para GPU) el SDK de Vulkan 1.3. Las dependencias se traen vía `FetchContent`.
+Los presets viven en [`CMakePresets.json`](CMakePresets.json) (`debug` con sanitizers ASan/UBSan, `release`):
+
+```bash
+# Configurar + compilar
+cmake --preset debug   && cmake --build --preset debug
+cmake --preset release && cmake --build --preset release
+
+# Tests (Catch2 v3): unitarios, golden y paridad CPU↔GPU
+ctest --preset debug --output-on-failure
+
+# Los binarios quedan en build/debug/rayo y build/release/rayo, con más flags/backends:
+./build/debug/rayo render scenes/three-spheres.json -o out.png --backend cpu --spp 64 --seed 7
+./build/debug/rayo view   scenes/cornell.json --backend vk-rt
+```
+
+---
+
+## Estado actual
+
+El proyecto está en la **fase F3 — Integrador verificado**: path tracer iterativo con Next Event Estimation
++ MIS de dos muestras (power heuristic), emisión unidireccional y ruleta rusa. La descripción viva y la deuda
+técnica conocida están en la sección **"Estado actual / fase"** de [`CLAUDE.md`](CLAUDE.md), que es la fuente
+canónica — no dupliques ese detalle aquí.
+
+## Escenas y renders
+
+- **Escenas de ejemplo**: [`scenes/`](scenes/) — JSON declarativos listos para `render`/`validate`
+  (`three-spheres`, `cornell`, `cornell-canonica`, `barrido-materiales`, `campo-esferas`, `esfera-hueca`,
+  `luminarias-mis`, `showcase`).
+- **Renders de referencia**: `renders/` — imágenes entregables (PNG) más `render-log.csv`. Son artefactos
+  regenerables (se producen con [`tools/render-all.sh`](tools/render-all.sh)), no fuente; `build/`, `out.ppm`
+  y `out.png` sí están en [`.gitignore`](.gitignore).
+
+## Galería
+
+Muestras del backend CPU (fuente de verdad), generadas a partir de las escenas en `scenes/`.
+
+![Cornell Box canónica](renders/cornell-canonica.png)
+`scenes/cornell-canonica.json` → Cornell Box canónica (cajas rotadas).
+
+![Barrido de materiales](renders/barrido-materiales.png)
+`scenes/barrido-materiales.json` → barrido de metal/dielectric/lambertian.
+
+![Luminarias MIS, 16 spp](renders/luminarias-mis-016spp.png)
+![Luminarias MIS, 512 spp](renders/luminarias-mis-512spp.png)
+`scenes/luminarias-mis.json` → par comparativo de convergencia MIS (16 vs 512 spp) de tres luces de igual potencia.
+
+![Esfera hueca de vidrio](renders/esfera-hueca.png)
+`scenes/esfera-hueca.json` → esfera hueca de vidrio con ior invertido.
+
+![Three spheres](renders/three-spheres.png)
+`scenes/three-spheres.json` → escena legacy reparada (fondo + burbuja funcional).
+
+![Showcase](renders/showcase.png)
+`scenes/showcase.json` → composición de portada con profundidad de campo.
+
+![Campo de esferas](renders/campo-esferas.png)
+`scenes/campo-esferas.json` → benchmark del intersector (~468 esferas).

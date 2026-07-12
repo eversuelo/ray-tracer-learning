@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "background": [0.70, 0.80, 1.00],
+  "camera": {
+    "type": "pinhole",
+    "position": [0, 0, 0],
+    "look_at": [0, 0, -1],
+    "fov_y": 90,
+    "defocus_angle": 0,
+    "focus_dist": 1
+  },
+  "render": {
+    "resolution": [400, 225],
+    "spp": 512,
+    "integrator": {
+      "type": "path",
+      "max_depth": 10
+    }
+  },
+  "objects": [
+    {
+      "shape": {
+        "type": "sphere",
+        "center": [0, 0, -1],
+        "radius": 0.5
+      },
+      "material": {
+        "type": "lambertian",
+        "albedo": [0.1, 0.2, 0.5]
+      }
+    },
+    {
+      "shape": {
+        "type": "sphere",
+        "center": [0, -100.5, -1],
+        "radius": 100
+      },
+      "material": {
+        "type": "lambertian",
+        "albedo": [0.8, 0.8, 0.0]
+      }
+    },
+    {
+      "shape": {
+        "type": "sphere",
+        "center": [1, 0, -1],
+        "radius": 0.5
+      },
+      "material": {
+        "type": "metal",
+        "albedo": [0.8, 0.6, 0.2],
+        "fuzz": 0.0
+      }
+    },
+    {
+      "shape": {
+        "type": "sphere",
+        "center": [-1, 0, -1],
+        "radius": 0.5
+      },
+      "material": {
+        "type": "dielectric",
+        "ior": 1.5
+      }
+    },
+    {
+      "shape": {
+        "type": "sphere",
+        "center": [-1, 0, -1],
+        "radius": 0.4
+      },
+      "material": {
+        "type": "dielectric",
+        "ior": 0.6667
+      }
+    }
+  ]
+}

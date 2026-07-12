@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "camera": {
+    "type": "pinhole",
+    "position": [278, 278, -800],
+    "look_at": [278, 278, 0],
+    "fov_y": 40,
+    "defocus_angle": 0,
+    "focus_dist": 10
+  },
+  "render": {
+    "resolution": [600, 600],
+    "spp": 512,
+    "integrator": {
+      "type": "path",
+      "max_depth": 50
+    }
+  },
+  "objects": [
+    {
+      "shape": { "type": "quad", "Q": [555, 0, 0], "u": [0, 555, 0], "v": [0, 0, 555] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] }
+    },
+    {
+      "shape": { "type": "quad", "Q": [0, 0, 555], "u": [0, 555, 0], "v": [0, 0, -555] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] }
+    },
+    {
+      "shape": { "type": "quad", "Q": [0, 0, 0], "u": [555, 0, 0], "v": [0, 0, 555] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] }
+    },
+    {
+      "shape": { "type": "quad", "Q": [555, 555, 555], "u": [-555, 0, 0], "v": [0, 0, -555] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] }
+    },
+    {
+      "shape": { "type": "quad", "Q": [0, 0, 555], "u": [555, 0, 0], "v": [0, 555, 0] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] }
+    },
+    {
+      "shape": { "type": "quad", "Q": [30, 554, 178], "u": [200, 0, 0], "v": [0, 0, 200] },
+      "material": { "type": "diffuse_light", "emit": [4, 4, 4] }
+    },
+    {
+      "shape": { "type": "quad", "Q": [248, 554, 248], "u": [60, 0, 0], "v": [0, 0, 60] },
+      "material": { "type": "diffuse_light", "emit": [44.4, 44.4, 44.4] }
+    },
+    {
+      "shape": { "type": "quad", "Q": [420, 554, 270], "u": [15, 0, 0], "v": [0, 0, 15] },
+      "material": { "type": "diffuse_light", "emit": [711, 711, 711] }
+    },
+    {
+      "shape": { "type": "sphere", "center": [278, 80, 280], "radius": 80 },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] }
+    }
+  ]
+}

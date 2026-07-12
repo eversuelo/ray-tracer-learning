@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "background": [0.70, 0.80, 1.00],
   "camera": {
     "type": "pinhole",
     "position": [0, 0, 0],
@@ -66,11 +67,11 @@
       "shape": {
         "type": "sphere",
         "center": [-1, 0, -1],
-        "radius": -0.4
+        "radius": 0.4
       },
       "material": {
         "type": "dielectric",
-        "ior": 1.5
+        "ior": 0.6667
       }
     }
   ]

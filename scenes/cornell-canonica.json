@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "camera": {
+    "type": "pinhole",
+    "position": [278, 278, -800],
+    "look_at": [278, 278, 0],
+    "fov_y": 40,
+    "defocus_angle": 0,
+    "focus_dist": 10
+  },
+  "render": {
+    "resolution": [600, 600],
+    "spp": 500,
+    "integrator": { "type": "path", "max_depth": 50 }
+  },
+  "objects": [
+    { "shape": { "type": "quad", "Q": [555, 0, 0], "u": [0, 555, 0], "v": [0, 0, 555] },
+      "material": { "type": "lambertian", "albedo": [0.12, 0.45, 0.15] } },
+    { "shape": { "type": "quad", "Q": [0, 0, 555], "u": [0, 555, 0], "v": [0, 0, -555] },
+      "material": { "type": "lambertian", "albedo": [0.65, 0.05, 0.05] } },
+    { "shape": { "type": "quad", "Q": [0, 0, 0], "u": [555, 0, 0], "v": [0, 0, 555] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } },
+    { "shape": { "type": "quad", "Q": [555, 555, 555], "u": [-555, 0, 0], "v": [0, 0, -555] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } },
+    { "shape": { "type": "quad", "Q": [0, 0, 555], "u": [555, 0, 0], "v": [0, 555, 0] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } },
+    { "shape": { "type": "quad", "Q": [213, 554, 227], "u": [130, 0, 0], "v": [0, 0, 105] },
+      "material": { "type": "diffuse_light", "emit": [15, 15, 15] } },
+
+    { "shape": { "type": "quad", "Q": [307.71, 0, 454.38], "u": [159.38, 0, -42.71], "v": [0, 330, 0] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } },
+    { "shape": { "type": "quad", "Q": [424.38, 0, 252.29], "u": [-159.38, 0, 42.71], "v": [0, 330, 0] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } },
+    { "shape": { "type": "quad", "Q": [265.0, 0, 295.0], "u": [42.71, 0, 159.38], "v": [0, 330, 0] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } },
+    { "shape": { "type": "quad", "Q": [467.08, 0, 411.67], "u": [-42.71, 0, -159.38], "v": [0, 330, 0] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } },
+    { "shape": { "type": "quad", "Q": [307.71, 330, 454.38], "u": [159.38, 0, -42.71], "v": [-42.71, 0, -159.38] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } },
+    { "shape": { "type": "quad", "Q": [265.0, 0, 295.0], "u": [159.38, 0, -42.71], "v": [42.71, 0, 159.38] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } },
+
+    { "shape": { "type": "quad", "Q": [79.01, 0, 221.92], "u": [156.92, 0, 50.99], "v": [0, 165, 0] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } },
+    { "shape": { "type": "quad", "Q": [286.92, 0, 115.99], "u": [-156.92, 0, -50.99], "v": [0, 165, 0] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } },
+    { "shape": { "type": "quad", "Q": [130.0, 0, 65.0], "u": [-50.99, 0, 156.92], "v": [0, 165, 0] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } },
+    { "shape": { "type": "quad", "Q": [235.94, 0, 272.91], "u": [50.99, 0, -156.92], "v": [0, 165, 0] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } },
+    { "shape": { "type": "quad", "Q": [79.01, 165, 221.92], "u": [156.92, 0, 50.99], "v": [50.99, 0, -156.92] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } },
+    { "shape": { "type": "quad", "Q": [130.0, 0, 65.0], "u": [156.92, 0, 50.99], "v": [-50.99, 0, 156.92] },
+      "material": { "type": "lambertian", "albedo": [0.73, 0.73, 0.73] } }
+  ]
+}
